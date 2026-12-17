@@ -1,0 +1,21 @@
+# Local runtime configuration & sensitive tokens/paths
+config.json
+
+# Runtime caches, logs, and local backups
+cache/
+logs/
+backups/
+quarantine/
+
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Temporary / OS files
+*.tmp
+.DS_Store
+Thumbs.db
+.agents/

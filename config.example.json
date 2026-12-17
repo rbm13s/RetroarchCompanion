@@ -1,0 +1,27 @@
+{
+  "retroarch_dir": "",
+  "language": "auto",
+  "enabled_types": [
+    "Named_Snaps",
+    "Named_Titles"
+  ],
+  "fuzzy_threshold": 0.85,
+  "github_token": "",
+  "screenscraper_dev_id": "",
+  "screenscraper_dev_password": "",
+  "screenscraper_user": "",
+  "screenscraper_password": "",
+  "steamgriddb_api_key": "",
+  "repo_overrides": {},
+  "manual_matches": {},
+  "download_workers": 4,
+  "legacy_arcade_config_names": false,
+  "show_screenshot_in_overlay": true,
+  "show_shader_in_overlay": false,
+  "shader_preview_image": "",
+  "device_profiles": [],
+  "active_profile": "",
+  "chdman_path": "",
+  "arcade_dat_path": "",
+  "playlist_excludes": {}
+}
