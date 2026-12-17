@@ -268,7 +268,7 @@
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/rbm13s/RetroarchCompanion.git
+git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -277,7 +277,7 @@ python -m venv .venv
 **Linux / macOS:** *(Untested — кроссплатформенный код реализован, но на реальных Linux/macOS пока не запускался)*
 
 ```bash
-git clone https://github.com/rbm13s/RetroarchCompanion.git
+git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt

@@ -268,7 +268,7 @@ Unified health dashboard checking directory structure, playlist integrity, insta
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/rbm13s/RetroarchCompanion.git
+git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -277,7 +277,7 @@ python -m venv .venv
 **Linux / macOS:** *(Untested — cross-platform paths are implemented, not yet verified on real Linux/macOS machines)*
 
 ```bash
-git clone https://github.com/rbm13s/RetroarchCompanion.git
+git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
