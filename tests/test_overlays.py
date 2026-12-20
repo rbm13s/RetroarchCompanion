@@ -2205,3 +2205,156 @@ def test_sync_across_cores_progress_and_cancel(tmp_path):
         ra, pl, ["A", "B"], progress_cb=lambda i, n, t: seen.append((i, n, t)), cancel_cb=lambda: len(seen) >= 1
     )
     assert res["cancelled"] == 1 and len(seen) == 1
+
+
+def test_bulk_bezel_dialogs_overwrite_existing_and_repo_switch(tmp_path: Path) -> None:
+    from retroarch_companion.models import GameEntry, PlaylistInfo
+    from retroarch_companion.ui.overlay_dialog import BulkAllPlaylistsBezelDialog
+
+    _ensure_qapp()
+    ra = tmp_path / "ra"
+    (ra / "config" / "PCSX-ReARMed").mkdir(parents=True)
+    (ra / "overlays" / "GameBezels" / "PSX").mkdir(parents=True)
+    (ra / "playlists").mkdir(parents=True)
+
+    # Minimal valid PNG bytes
+    img = QImage(4, 4, QImage.Format.Format_ARGB32)
+    img.fill(0xFF224488)
+    from PyQt6.QtCore import QBuffer, QIODevice
+
+    buf = QBuffer()
+    buf.open(QIODevice.OpenModeFlag.WriteOnly)
+    img.save(buf, "PNG")
+    png_bytes = bytes(buf.data())
+
+    class _FakeRepoClient:
+        def __init__(self) -> None:
+            self.repo_name = "bezelproject-PSX"
+            self.downloaded_repos: list[str] = []
+
+        def set_repo(self, name: str) -> None:
+            self.repo_name = name
+
+        def has_cached_system_bezels(self, repo_name: str | None = None) -> bool:
+            return True
+
+        def get_cached_system_bezels(self, repo_name: str | None = None) -> list[str]:
+            return []
+
+        def get_bezel_names(self, force_refresh: bool = False, repo_name: str | None = None) -> list[str]:
+            return ["Crash Bandicoot (USA)"]
+
+        def match_bezel(
+            self, label: str, rom_path: str, top_n: int = 1, repo_name: str | None = None
+        ) -> list[tuple[str, float]]:
+            return [("Crash Bandicoot (USA)", 1.0)]
+
+        def download_bezel_png(self, stem: str, repo_name: str | None = None) -> bytes:
+            self.downloaded_repos.append(repo_name or self.repo_name)
+            return png_bytes
+
+    fake = _FakeRepoClient()
+
+    # Case 1: missing > 0 -> overwrite defaults to False, toggling updates count & info text
+    dlg = BulkBezelDownloadDialog(
+        repo_name="bezelproject-PSX",
+        missing_count=2,
+        total_count=5,
+        retroarch_dir=ra,
+        bezels_subdir="PSX",
+        bezel_client=fake,  # type: ignore[arg-type]
+        auto_fetch_remote=False,
+        available_repos=[
+            ("Theme (bezelproject-PSX)", "bezelproject-PSX"),
+            ("System Art (bezelprojectSA-PSX)", "bezelprojectSA-PSX"),
+        ],
+    )
+    try:
+        assert dlg.should_overwrite() is False
+        assert "<b>2</b>" in dlg.info_lbl.text()
+        assert dlg.btn_ok.isEnabled() is True
+
+        # Switch repo to SA
+        sa_idx = dlg.repo_combo.findData("bezelprojectSA-PSX")  # type: ignore[union-attr]
+        assert sa_idx >= 0
+        dlg.repo_combo.setCurrentIndex(sa_idx)  # type: ignore[union-attr]
+        assert dlg.repo_name == "bezelprojectSA-PSX"
+        assert "bezelprojectSA-PSX" in dlg.info_lbl.text()
+
+        # Enable overwrite -> targets all 5 games
+        dlg.chk_overwrite.setChecked(True)
+        assert dlg.should_overwrite() is True
+        assert "<b>5</b>" in dlg.info_lbl.text()
+    finally:
+        dlg.close()
+
+    # Case 2: missing == 0, total > 0 -> overwrite defaults to True; unchecking disables OK
+    dlg_full = BulkBezelDownloadDialog(
+        repo_name="bezelproject-PSX",
+        missing_count=0,
+        total_count=3,
+        retroarch_dir=ra,
+        bezels_subdir="PSX",
+        bezel_client=fake,  # type: ignore[arg-type]
+        auto_fetch_remote=False,
+    )
+    try:
+        assert dlg_full.should_overwrite() is True
+        assert dlg_full.btn_ok.isEnabled() is True
+        dlg_full.chk_overwrite.setChecked(False)
+        assert dlg_full.btn_ok.isEnabled() is False
+    finally:
+        dlg_full.close()
+
+    # Case 3: BulkAllPlaylistsBezelDialog has overwrite checkbox (default False)
+    dlg_all = BulkAllPlaylistsBezelDialog(
+        playlists_count=2,
+        missing_games_count=1,
+        style_label="System Art",
+    )
+    try:
+        assert dlg_all.chk_overwrite.isChecked() is False
+    finally:
+        dlg_all.close()
+
+    # Case 4: _OverlayApplyWorker(mode="bezel_project_all", overwrite_existing=True) overwrites existing cfg
+    old_cfg = ra / "config" / "PCSX-ReARMed" / "Crash Bandicoot (USA).cfg"
+    old_cfg.write_text('input_overlay = ":/overlays/GameBezels/PSX/OLD.cfg"\n', encoding="utf-8")
+    game = GameEntry(
+        label="Crash Bandicoot (USA)",
+        path="/roms/psx/Crash Bandicoot (USA).chd",
+        sanitized_name="Crash Bandicoot (USA)",
+        playlist_name="Sony - PlayStation",
+    )
+    pl = PlaylistInfo(
+        name="Sony - PlayStation",
+        file_path=ra / "playlists" / "Sony - PlayStation.lpl",
+        games=[game],
+    )
+    worker_skip = _OverlayApplyWorker(
+        mode="bezel_project_all",
+        retroarch_dir=ra,
+        core_dir="PCSX-ReARMed",
+        bezels_subdir="PSX",
+        all_playlists=[pl],
+        bezel_client=fake,  # type: ignore[arg-type]
+        bezel_style="sa",
+        overwrite_existing=False,
+    )
+    worker_skip.run()
+    assert "OLD.cfg" in old_cfg.read_text(encoding="utf-8")
+
+    worker_over = _OverlayApplyWorker(
+        mode="bezel_project_all",
+        retroarch_dir=ra,
+        core_dir="PCSX-ReARMed",
+        bezels_subdir="PSX",
+        all_playlists=[pl],
+        bezel_client=fake,  # type: ignore[arg-type]
+        bezel_style="sa",
+        overwrite_existing=True,
+    )
+    worker_over.run()
+    assert "OLD.cfg" not in old_cfg.read_text(encoding="utf-8")
+    assert "Crash Bandicoot (USA).cfg" in old_cfg.read_text(encoding="utf-8")
+    assert "bezelprojectSA-PSX" in fake.downloaded_repos

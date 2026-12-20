@@ -20,8 +20,10 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMessageBox,
+    QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
@@ -613,6 +615,7 @@ class _OverlayApplyWorker(QThread):
         vertical_fallback_bezel_repo: str = "",
         vertical_fallback_local_path: Path | None = None,
         vertical_fallback_image_bytes: bytes | None = None,
+        overwrite_existing: bool = False,
         generation: int = 0,
         parent=None,
     ) -> None:
@@ -645,6 +648,7 @@ class _OverlayApplyWorker(QThread):
         self.vertical_fallback_bezel_repo = vertical_fallback_bezel_repo
         self.vertical_fallback_local_path = vertical_fallback_local_path
         self.vertical_fallback_image_bytes = vertical_fallback_image_bytes
+        self.overwrite_existing = bool(overwrite_existing)
         self.fallback_applied: int = 0
         self._resolved_fallback_cfg: Path | None = None
         self._resolved_vertical_fallback_cfg: Path | None = None
@@ -726,7 +730,7 @@ class _OverlayApplyWorker(QThread):
                 / self.bezels_subdir
                 / f"{base_name}.cfg"
             )
-            if candidate_cfg.is_file():
+            if candidate_cfg.is_file() and not self.overwrite_existing:
                 png_p = parse_overlay_png_path(candidate_cfg)
                 if png_p is not None and png_p.is_file():
                     return candidate_cfg
@@ -1004,7 +1008,7 @@ class _OverlayApplyWorker(QThread):
                     core_dir=g_core,
                     sanitized_label=game.sanitized_name,
                 )
-                if rom_stem.casefold() not in get_existing_for_core(g_core):
+                if self.overwrite_existing or rom_stem.casefold() not in get_existing_for_core(g_core):
                     missing_games.append((idx, game, rom_stem, g_core))
             if missing_games:
                 plan_groups.append((pl, prof.bezels_subdir, repo, missing_games))
@@ -1017,6 +1021,7 @@ class _OverlayApplyWorker(QThread):
 
         repo_system_cfg: dict[tuple[str, str, bool], Path | None] = {}
         repo_sys_stems: dict[str, list[str]] = {}
+        overwritten_keys: set[tuple[str, str]] = set()
 
         for pl, bezels_subdir, repo, missing_games in plan_groups:
             if self._cancelled:
@@ -1048,7 +1053,12 @@ class _OverlayApplyWorker(QThread):
                 self.progress.emit(done_cnt, total, f"[{pl.name}] {game.label}")
 
                 existing = get_existing_for_core(g_core)
-                if rom_stem.casefold() in existing:
+                game_key = (g_core.casefold(), rom_stem.casefold())
+                if self.overwrite_existing:
+                    if game_key in overwritten_keys:
+                        skipped += 1
+                        continue
+                elif rom_stem.casefold() in existing:
                     skipped += 1
                     continue
 
@@ -1068,6 +1078,7 @@ class _OverlayApplyWorker(QThread):
                             bezel_name=stem.replace("_", " "),
                         )
                         existing.add(rom_stem.casefold())
+                        overwritten_keys.add(game_key)
                         updated_records.append((pl.name, g_idx, None))
                         applied += 1
                         continue
@@ -1103,7 +1114,7 @@ class _OverlayApplyWorker(QThread):
                                         / bezels_subdir
                                         / f"{base_name}.cfg"
                                     )
-                                    if candidate_cfg.is_file():
+                                    if candidate_cfg.is_file() and not self.overwrite_existing:
                                         png_p = parse_overlay_png_path(candidate_cfg)
                                         if png_p is not None and png_p.is_file():
                                             fb_cfg = candidate_cfg
@@ -1122,6 +1133,7 @@ class _OverlayApplyWorker(QThread):
                             game_cfg_path = self.retroarch_dir / "config" / g_core / f"{rom_stem}.cfg"
                             create_config_for_bezel(fb_cfg, game_cfg_path, self.retroarch_dir)
                             existing.add(rom_stem.casefold())
+                            overwritten_keys.add(game_key)
                             updated_records.append((pl.name, g_idx, None))
                             applied += 1
                             self.fallback_applied += 1
@@ -1176,6 +1188,7 @@ class OverlayPanel(QWidget):
         self._preview_worker: _OverlayPreviewWorker | None = None
         self._pending_preview: tuple[int, str, OverlayManager, Path | None, OverlayCandidate | None, Path | None] | None = None
         self._preview_cache: OrderedDict[str, tuple[QImage, Path]] = OrderedDict()
+        self._last_preview_img: QImage | None = None
         self._shot_path_cache: dict[tuple[str, str], Path | None] = {}
 
         self._apply_gen: int = 0
@@ -1405,7 +1418,10 @@ class OverlayPanel(QWidget):
 
         self.preview_img_lbl = _DroppableOverlayLabel()
         self.preview_img_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview_img_lbl.setMinimumSize(420, 236)
+        self.preview_img_lbl.setMinimumSize(320, 180)
+        self.preview_img_lbl.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored
+        )
         self.preview_img_lbl.setStyleSheet(
             "border: 1px solid #444; border-radius: 4px; background: #181818; color: #999;"
         )
@@ -1469,6 +1485,16 @@ class OverlayPanel(QWidget):
         self.btn_cancel.clicked.connect(self._cancel_apply_worker)
         prog_row.addWidget(self.btn_cancel)
         root.addLayout(prog_row)
+
+        # Log panel (hidden in Simple mode, mirrors Thumbnails tab)
+        self.log_group = QGroupBox()
+        log_layout = QVBoxLayout(self.log_group)
+        log_layout.setContentsMargins(6, 4, 6, 6)
+        self.log_view = QPlainTextEdit()
+        self.log_view.setReadOnly(True)
+        self.log_view.setMaximumHeight(130)
+        log_layout.addWidget(self.log_view)
+        root.addWidget(self.log_group)
 
         self.retranslate_ui()
         self._update_action_buttons(None)
@@ -1584,6 +1610,7 @@ class OverlayPanel(QWidget):
         self.btn_open_cfg.setText(tr("Папка конфигов"))
         self.btn_open_bezels.setText(tr("Папка GameBezels"))
         self.btn_cancel.setText(tr("Отменить скачивание"))
+        self.log_group.setTitle(tr("Журнал"))
 
         busy = self._has_active_mutation_worker()
         if not busy:
@@ -1903,6 +1930,35 @@ class OverlayPanel(QWidget):
             self._pending_scan = True
             return
         self._launch_scan_worker(gen)
+
+    def apply_ui_mode(self, mode: str) -> None:
+        """Show/hide advanced overlay controls for Simple vs Pro interface mode."""
+        is_pro = (mode or "pro").strip().lower() == "pro"
+        for w in (
+            self.chk_rename,
+            self.chk_legacy_arcade_cfg,
+            self.btn_disk_stats,
+            self.btn_bulk_dup,
+            self.btn_arcade_horizontal,
+            self.btn_fix_vertical,
+            self.btn_sync_cores,
+            self.btn_dup_one,
+            self.btn_open_cfg,
+            self.btn_open_bezels,
+            self.info_box,
+            self.log_group,
+        ):
+            w.setVisible(is_pro)
+        QTimer.singleShot(0, self._rescale_current_preview)
+
+    def _append_log(self, level: str, message: str) -> None:
+        self.log_view.appendPlainText(f"[{level}] {message}")
+        if level == "ERROR":
+            logger.error(message)
+        elif level == "WARNING":
+            logger.warning(message)
+        else:
+            logger.info(message)
 
     def _on_show_screenshot_changed(self) -> None:
         self.config.show_screenshot_in_overlay = self.chk_show_screenshot.isChecked()
@@ -2443,12 +2499,21 @@ class OverlayPanel(QWidget):
             return
         self._apply_preview_image(img if isinstance(img, QImage) else None)
 
+    def _rescale_current_preview(self) -> None:
+        if self._last_preview_img is not None and not self._last_preview_img.isNull():
+            self._apply_preview_image(self._last_preview_img)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._rescale_current_preview()
+
     def _apply_preview_image(self, img: QImage | None) -> None:
+        self._last_preview_img = img if (img is not None and not img.isNull()) else None
         if img is not None and not img.isNull():
             pix = QPixmap.fromImage(img)
             if not pix.isNull():
-                w = max(380, self.preview_img_lbl.width() - 6)
-                h = max(210, self.preview_img_lbl.height() - 6)
+                w = max(120, self.preview_img_lbl.width() - 6)
+                h = max(90, self.preview_img_lbl.height() - 6)
                 scaled = pix.scaled(
                     w,
                     h,
@@ -2589,33 +2654,64 @@ class OverlayPanel(QWidget):
     def _bulk_download_bezel_project(self) -> None:
         if self._manager is None or (self._apply_worker and self._apply_worker.isRunning()):
             return
-        missing_items = [item for item in self._items if not item.has_config]
-        if not missing_items:
+        if not self._items:
             QMessageBox.information(
                 self,
-                tr("Всё готово"),
-                tr("У всех игр в выбранном плейлисте уже есть конфиги."),
+                tr("Нет игр"),
+                tr("В выбранном плейлисте нет игр."),
             )
             return
+        missing_items = [item for item in self._items if not item.has_config]
 
         repo = self._current_bezel_repo()
+        key = self.playlist_combo.currentData()
+        if key == ALL_PS1_KEY:
+            prof = get_platform_profile("Sony - PlayStation")
+        elif key and str(key) in self._playlists_by_name:
+            prof = get_platform_profile(str(key))
+        else:
+            prof = get_platform_profile("Sony - PlayStation")
+        available_repos: list[tuple[str, str]] = []
+        if prof.theme_repo:
+            available_repos.append((f"Theme ({prof.theme_repo})", prof.theme_repo))
+        if prof.sa_repo and prof.sa_repo != prof.theme_repo:
+            available_repos.append((f"System Art ({prof.sa_repo})", prof.sa_repo))
+
         dlg = BulkBezelDownloadDialog(
             repo_name=repo,
             missing_count=len(missing_items),
+            total_count=len(self._items),
             retroarch_dir=Path(self.config.retroarch_dir),
             bezels_subdir=self._current_bezels_subdir,
             bezel_client=self.bezel_client,
+            available_repos=available_repos,
             parent=self,
         )
         if dlg.exec() != BulkBezelDownloadDialog.DialogCode.Accepted:
             return
+        overwrite = dlg.should_overwrite()
+        target_items = list(self._items) if overwrite else missing_items
+        if not target_items:
+            return
+        chosen_repo = dlg.repo_name
+        target_style = (
+            "sa"
+            if prof.sa_repo and chosen_repo == prof.sa_repo and prof.sa_repo != prof.theme_repo
+            else "theme"
+        )
+        style_idx = self.style_combo.findData(target_style)
+        if style_idx >= 0 and self.style_combo.currentIndex() != style_idx:
+            self.style_combo.blockSignals(True)
+            self.style_combo.setCurrentIndex(style_idx)
+            self.style_combo.blockSignals(False)
         fb = dlg.get_fallback_selection()
 
         self._start_apply_worker(
             mode="bezel_project",
-            bezel_items=missing_items,
-            total=len(missing_items),
-            status_text=tr("Скачивание оверлеев из {repo}...", repo=repo),
+            bezel_items=target_items,
+            bezel_repo=chosen_repo,
+            total=len(target_items),
+            status_text=tr("Скачивание оверлеев из {repo}...", repo=chosen_repo),
             fallback_source=fb["source"] if fb["enabled"] else "",
             fallback_bezel_stem=fb["bezel_stem"],
             fallback_bezel_repo=fb["bezel_repo"],
@@ -2627,6 +2723,7 @@ class OverlayPanel(QWidget):
             vertical_fallback_bezel_repo=str(fb.get("vertical_bezel_repo") or "") if fb["enabled"] else "",
             vertical_fallback_local_path=fb.get("vertical_local_path") if fb["enabled"] else None,
             vertical_fallback_image_bytes=fb.get("vertical_cached_bytes") if fb["enabled"] else None,
+            overwrite_existing=overwrite,
         )
 
     def _bulk_download_bezel_project_all(self) -> None:
@@ -2671,13 +2768,16 @@ class OverlayPanel(QWidget):
         if dlg.exec() != BulkAllPlaylistsBezelDialog.DialogCode.Accepted:
             return
 
+        overwrite_all = dlg.chk_overwrite.isChecked()
+        total_games_est = sum(len(pl.games) for pl in target_pls)
         self._start_apply_worker(
             mode="bezel_project_all",
-            total=max(1, missing_est),
+            total=max(1, total_games_est if overwrite_all else missing_est),
             status_text=tr("Скачивание оверлеев для всех плейлистов ({count})...", count=len(target_pls)),
             all_playlists=target_pls,
             bezel_style=bezel_style,
             auto_system_fallback=dlg.chk_auto_system_fallback.isChecked(),
+            overwrite_existing=overwrite_all,
         )
 
     def _start_apply_worker(
@@ -2688,6 +2788,7 @@ class OverlayPanel(QWidget):
         status_text: str,
         local_jobs: list[tuple[OverlayGameItem, OverlayCandidate]] | None = None,
         bezel_items: list[OverlayGameItem] | None = None,
+        bezel_repo: str = "",
         fallback_source: str = "",
         fallback_bezel_stem: str = "",
         fallback_bezel_repo: str = "",
@@ -2702,6 +2803,7 @@ class OverlayPanel(QWidget):
         vertical_fallback_bezel_repo: str = "",
         vertical_fallback_local_path: Path | None = None,
         vertical_fallback_image_bytes: bytes | None = None,
+        overwrite_existing: bool = False,
     ) -> None:
         core_dir = self.core_combo.currentText().strip() or "PCSX-ReARMed"
         self.progress_bar.setRange(0, max(1, total))
@@ -2718,7 +2820,7 @@ class OverlayPanel(QWidget):
             local_jobs=local_jobs,
             bezel_items=bezel_items,
             bezel_client=self.bezel_client,
-            bezel_repo=self._current_bezel_repo(),
+            bezel_repo=bezel_repo or self._current_bezel_repo(),
             fuzzy_threshold=self.config.fuzzy_threshold,
             fallback_source=fallback_source,
             fallback_bezel_stem=fallback_bezel_stem,
@@ -2736,6 +2838,7 @@ class OverlayPanel(QWidget):
             vertical_fallback_bezel_repo=vertical_fallback_bezel_repo,
             vertical_fallback_local_path=vertical_fallback_local_path,
             vertical_fallback_image_bytes=vertical_fallback_image_bytes,
+            overwrite_existing=overwrite_existing,
             generation=gen,
             parent=self,
         )
@@ -2806,6 +2909,9 @@ class OverlayPanel(QWidget):
             msg = tr("Операция отменена. ") + msg
         if err_list:
             msg += tr(", ошибок: {count}", count=len(err_list))
+            self._append_log("ERROR", msg)
+            for err in err_list:
+                self._append_log("ERROR", str(err))
             QMessageBox.warning(
                 self,
                 tr("Результат операции с оверлеями"),
@@ -2817,6 +2923,7 @@ class OverlayPanel(QWidget):
             )
         else:
             self.status_label.setText(msg)
+            self._append_log("INFO", msg)
 
     def _open_overlay_dialog(self) -> None:
         item = self._selected_item()
@@ -2894,9 +3001,9 @@ class OverlayPanel(QWidget):
             parent=self,
         )
         if dlg.exec() == OverlayDialog.DialogCode.Accepted or dlg.applied:
-            self.status_label.setText(
-                tr("Установлен общий оверлей: {name}", name=cfg_path.name)
-            )
+            msg = tr("Установлен общий оверлей: {name}", name=cfg_path.name)
+            self.status_label.setText(msg)
+            self._append_log("INFO", msg)
 
     def _delete_selected_config(self) -> None:
         item = self._selected_item()
@@ -3272,5 +3379,8 @@ class OverlayPanel(QWidget):
             self._refresh_items_in_place([(pl_name, g_idx, None)])
             self._refresh_overview_stats()
             self.status_label.setText(message)
+            self._append_log("INFO", message)
         else:
-            self.status_label.setText(tr("Ошибка: {error}", error=message))
+            err_msg = tr("Ошибка: {error}", error=message)
+            self.status_label.setText(err_msg)
+            self._append_log("ERROR", err_msg)

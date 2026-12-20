@@ -1841,16 +1841,25 @@ class BulkBezelDownloadDialog(QDialog):
         bezels_subdir: str,
         bezel_client: BezelProjectClient,
         auto_fetch_remote: bool = True,
+        available_repos: list[tuple[str, str]] | None = None,
+        total_count: int | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.repo_name = repo_name.strip() or "bezelproject-PSX"
-        self.missing_count = missing_count
+        self._available_repos: list[tuple[str, str]] = list(available_repos or [])
+        self.missing_count = max(0, int(missing_count))
+        self.total_count = (
+            self.missing_count
+            if total_count is None
+            else max(self.missing_count, int(total_count))
+        )
         self.retroarch_dir = Path(retroarch_dir)
         self.bezels_subdir = bezels_subdir
         self.bezel_client = bezel_client
         self.bezel_client.set_repo(self.repo_name)
         self._stopping = False
+        self._pending_repo_fetch = False
 
         self._choices: list[tuple[str, str, str | Path]] = []
         self._vertical_choices: list[tuple[str, str, str | Path]] = []
@@ -1880,16 +1889,35 @@ class BulkBezelDownloadDialog(QDialog):
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
 
-        info = QLabel(
+        self.info_lbl = QLabel()
+        self.info_lbl.setWordWrap(True)
+        self._update_info_label()
+        root.addWidget(self.info_lbl)
+
+        self.repo_combo: SearchableComboBox | None = None
+        if len(self._available_repos) > 1:
+            repo_row = QHBoxLayout()
+            repo_row.addWidget(QLabel(tr("Bezel Project:")))
+            self.repo_combo = SearchableComboBox()
+            for lbl, r_name in self._available_repos:
+                self.repo_combo.addItem(lbl, r_name)
+            cur_idx = self.repo_combo.findData(self.repo_name)
+            if cur_idx >= 0:
+                self.repo_combo.setCurrentIndex(cur_idx)
+            self.repo_combo.currentIndexChanged.connect(self._on_repo_changed)
+            repo_row.addWidget(self.repo_combo, 1)
+            root.addLayout(repo_row)
+
+        self.chk_overwrite = QCheckBox(tr("Заменять существующие оверлеи и конфиги"))
+        self.chk_overwrite.setToolTip(
             tr(
-                "Найти и скачать недостающие оверлеи из GitHub "
-                "(<b>{repo}</b>) для <b>{count}</b> игр без конфига.",
-                repo=f"thebezelproject/{escape_html(self.repo_name)}",
-                count=self.missing_count,
+                "Перезаписать уже установленные оверлеи и конфиги выбранным репозиторием, "
+                "чтобы все игры плейлиста были в единой теме."
             )
         )
-        info.setWordWrap(True)
-        root.addWidget(info)
+        self.chk_overwrite.setChecked(self.missing_count == 0 and self.total_count > 0)
+        self.chk_overwrite.stateChanged.connect(self._on_overwrite_toggled)
+        root.addWidget(self.chk_overwrite)
 
         self.chk_use_fallback = QCheckBox(
             tr("Использовать универсальный оверлей системы, если обложка для игры не найдена")
@@ -2040,9 +2068,53 @@ class BulkBezelDownloadDialog(QDialog):
         self._user_toggled_vertical = True
         self._update_ui_state()
 
+    def should_overwrite(self) -> bool:
+        return self.chk_overwrite.isChecked()
+
+    def _on_overwrite_toggled(self) -> None:
+        self._update_info_label()
+        self._update_ui_state()
+
+    def _update_info_label(self) -> None:
+        if hasattr(self, "chk_overwrite") and self.chk_overwrite.isChecked():
+            self.info_lbl.setText(
+                tr(
+                    "Найти и скачать оверлеи из GitHub "
+                    "(<b>{repo}</b>) для всех <b>{count}</b> игр (существующие будут заменены).",
+                    repo=f"thebezelproject/{escape_html(self.repo_name)}",
+                    count=self.total_count,
+                )
+            )
+            return
+        self.info_lbl.setText(
+            tr(
+                "Найти и скачать недостающие оверлеи из GitHub "
+                "(<b>{repo}</b>) для <b>{count}</b> игр без конфига.",
+                repo=f"thebezelproject/{escape_html(self.repo_name)}",
+                count=self.missing_count,
+            )
+        )
+
+    def _on_repo_changed(self) -> None:
+        if self.repo_combo is None:
+            return
+        new_repo = str(self.repo_combo.currentData() or "").strip()
+        if not new_repo or new_repo == self.repo_name:
+            return
+        self.repo_name = new_repo
+        self.bezel_client.set_repo(self.repo_name)
+        self._update_info_label()
+        self._preview_target = None
+        self._refresh_choices()
+        self._update_ui_state()
+        if not self.bezel_client.has_cached_system_bezels(self.repo_name):
+            self._start_fetch_system_bezels()
+
     def _start_fetch_system_bezels(self) -> None:
         if self._sys_worker is not None:
+            self._pending_repo_fetch = True
             return
+        self._pending_repo_fetch = False
         self.status_lbl.setText(
             tr("Поиск универсальных оверлеев в {repo}...", repo=self.repo_name)
         )
@@ -2059,6 +2131,12 @@ class BulkBezelDownloadDialog(QDialog):
         if self._sys_worker is not None:
             self._sys_worker.deleteLater()
             self._sys_worker = None
+        if (
+            self._pending_repo_fetch
+            and not self._stopping
+            and not self.bezel_client.has_cached_system_bezels(self.repo_name)
+        ):
+            self._start_fetch_system_bezels()
 
     def _on_system_bezels_loaded(self, repo_name: str, stems: object) -> None:
         if repo_name != self.repo_name:
@@ -2100,7 +2178,10 @@ class BulkBezelDownloadDialog(QDialog):
             enabled and has_vert and self.chk_auto_vertical.isChecked()
         )
         choice = self._current_choice()
-        self.btn_ok.setEnabled((not enabled) or (choice is not None))
+        has_targets = (
+            self.total_count > 0 if self.chk_overwrite.isChecked() else self.missing_count > 0
+        )
+        self.btn_ok.setEnabled(has_targets and ((not enabled) or (choice is not None)))
 
         if not enabled:
             self._preview_timer.stop()
@@ -2351,6 +2432,16 @@ class BulkAllPlaylistsBezelDialog(QDialog):
         )
         info.setWordWrap(True)
         root.addWidget(info)
+
+        self.chk_overwrite = QCheckBox(tr("Заменять существующие оверлеи и конфиги"))
+        self.chk_overwrite.setChecked(False)
+        self.chk_overwrite.setToolTip(
+            tr(
+                "Перезаписать уже установленные оверлеи и конфиги выбранным стилем Bezel Project, "
+                "чтобы все игры были в единой теме."
+            )
+        )
+        root.addWidget(self.chk_overwrite)
 
         self.chk_auto_system_fallback = QCheckBox(
             tr("Использовать универсальный оверлей системы, если обложка для игры не найдена")
