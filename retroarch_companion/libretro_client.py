@@ -795,7 +795,7 @@ class LibretroClient:
             "fl": "original,timestamp",
             "collapse": "urlkey",
             "filter": ["statuscode:200", "mimetype:image/png"],
-            "limit": 10000,
+            "limit": 50000,
         }
         try:
             sess = self._get_session()
@@ -888,17 +888,38 @@ class LibretroClient:
 
         ts, orig_url = entry
         dl_url = f"https://web.archive.org/web/{ts}id_/{orig_url}"
-        try:
-            sess = self._get_session()
-            with sess.get(
-                dl_url,
-                timeout=25,
-                headers={"Authorization": None, "Accept": "*/*"},
-            ) as response:
-                if response.status_code == 200 and response.content.startswith(PNG_MAGIC):
-                    return response.content
-        except requests.RequestException:
-            return None
+        for attempt in range(2):
+            try:
+                sess = self._get_session()
+                with sess.get(
+                    dl_url,
+                    timeout=30,
+                    headers={"Authorization": None, "Accept": "*/*"},
+                ) as response:
+                    if response.status_code == 200 and response.content.startswith(PNG_MAGIC):
+                        return response.content
+                    if response.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                        logger.debug(
+                            "Wayback transient HTTP %s for %s; retrying",
+                            response.status_code,
+                            remote_stem,
+                        )
+                        time.sleep(1.0)
+                        continue
+                    logger.debug(
+                        "Wayback miss HTTP %s for %s (%s)",
+                        response.status_code,
+                        remote_stem,
+                        dl_url,
+                    )
+                    return None
+            except requests.RequestException as exc:
+                if attempt == 0:
+                    logger.debug("Wayback error for %s (%s); retrying", remote_stem, exc)
+                    time.sleep(1.0)
+                    continue
+                logger.debug("Wayback failed for %s: %s", remote_stem, exc)
+                return None
         return None
 
     def _fetch_source_png(
