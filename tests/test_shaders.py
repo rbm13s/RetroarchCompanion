@@ -158,7 +158,7 @@ def test_shader_double_click_edits_selected_core_preset(tmp_path: Path, monkeypa
     preset = tmp_path / "config" / "Snes9x" / "Snes9x.slangp"
     preset.parent.mkdir(parents=True)
     preset.write_text('shaders = "1"\nshader0 = "crt.slang"\n', encoding="utf-8")
-    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path)))
+    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path), ui_mode="pro"))
     row = CoreShaderRow(
         core_dir="Snes9x",
         cfg_path=preset.parent / "Snes9x.cfg",
@@ -200,7 +200,7 @@ def test_shader_preset_editor_saves_updated_parameters(tmp_path: Path, monkeypat
             return QDialog.DialogCode.Accepted
 
     monkeypatch.setattr(shader_panel_module, "_ShaderPresetEditorDialog", _Dialog)
-    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path)))
+    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path), ui_mode="pro"))
     monkeypatch.setattr(panel, "refresh_shaders", lambda: None)
     try:
         panel._edit_shader_preset(preset)
@@ -312,7 +312,7 @@ def test_shader_panel_filter_inspector_and_inline_params(tmp_path: Path) -> None
         encoding="utf-8",
     )
 
-    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path)))
+    panel = ShaderPanel(AppConfig(retroarch_dir=str(tmp_path), ui_mode="pro"))
     try:
         panel.ensure_loaded()
         deadline = time.monotonic() + 3.0
@@ -521,5 +521,67 @@ def test_profile_shader_preview_image_and_overlay_show_shader(tmp_path: Path) ->
     finally:
         ov.shutdown_workers()
         ov.close()
+
+
+def test_shader_panel_reset_discards_unsaved_ui_changes(tmp_path: Path) -> None:
+    app = _ensure_qapp()
+    ra = tmp_path / "ra"
+    (ra / "config").mkdir(parents=True)
+    (ra / "shaders" / "crt").mkdir(parents=True)
+    (ra / "shaders" / "handheld").mkdir(parents=True)
+
+    (ra / "retroarch.cfg").write_text(
+        'video_driver = "gl"\nvideo_shader_enable = "false"\nauto_shaders_enable = "true"\n',
+        encoding="utf-8",
+    )
+    saved_global = ra / "config" / "global.glslp"
+    saved_global.write_text(
+        'shaders = "1"\nshader0 = "../shaders/crt/a.glsl"\nSCANLINE = "0.5"\n',
+        encoding="utf-8",
+    )
+    alt_preset = ra / "shaders" / "handheld" / "lcd.glslp"
+    alt_preset.write_text(
+        'shaders = "1"\nshader0 = "lcd.glsl"\n',
+        encoding="utf-8",
+    )
+
+    cfg = AppConfig(retroarch_dir=str(ra), ui_mode="pro")
+    panel = ShaderPanel(cfg)
+    try:
+        panel.refresh_shaders()
+        deadline = time.time() + 5.0
+        while panel._scan_worker is not None and time.time() < deadline:
+            app.processEvents()
+            time.sleep(0.01)
+        app.processEvents()
+
+        # User pokes around without saving/applying
+        panel.chk_global_enable.setChecked(True)
+        crt_idx = panel.category_combo.findData("crt")
+        panel.category_combo.setCurrentIndex(crt_idx)
+        panel._preview_candidate = (alt_preset, "Preview", True)
+        panel._refresh_inspector()
+        assert panel._inspected_is_candidate is True
+
+        # Reset restores saved checkbox, category, saved preset & clears candidate
+        panel.btn_reset_preview.click()
+        app.processEvents()
+        assert panel.chk_global_enable.isChecked() is False
+        assert panel.category_combo.currentData() == "all"
+        assert panel._preview_candidate is None
+        assert panel._inspected_is_candidate is False
+        assert panel._inspected_preset == saved_global
+        assert "SCANLINE" in panel._param_inputs
+        assert panel._param_inputs["SCANLINE"].text() == "0.5"
+
+        # Editing inline param and clicking Reset restores saved value without modifying disk
+        panel._param_inputs["SCANLINE"].setText("0.9")
+        panel.btn_reset_preview.click()
+        app.processEvents()
+        assert panel._param_inputs["SCANLINE"].text() == "0.5"
+        assert 'SCANLINE = "0.5"' in saved_global.read_text(encoding="utf-8")
+    finally:
+        panel.shutdown_workers()
+        panel.close()
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -358,6 +358,11 @@ class ShaderPanel(QWidget):
         self.btn_global_toggle.clicked.connect(self._on_save_global_toggle)
         top_row.addWidget(self.btn_global_toggle)
 
+        self.btn_reset_preview = QPushButton()
+        self.btn_reset_preview.setIcon(fa_icon("rotate-left", "warning"))
+        self.btn_reset_preview.clicked.connect(self._on_reset_unsaved)
+        top_row.addWidget(self.btn_reset_preview)
+
         self.btn_auto_recommend = QPushButton()
         self.btn_auto_recommend.setIcon(fa_icon("wand-magic-sparkles", "accent"))
         self.btn_auto_recommend.clicked.connect(self._on_auto_recommend)
@@ -378,6 +383,7 @@ class ShaderPanel(QWidget):
         filter_row.addWidget(self.lbl_category)
         self.category_combo = SearchableComboBox()
         self.category_combo.setMinimumWidth(190)
+        self.category_combo.setMaximumWidth(320)
         self.category_combo.currentIndexChanged.connect(self._on_preset_filter_changed)
         filter_row.addWidget(self.category_combo)
 
@@ -397,6 +403,8 @@ class ShaderPanel(QWidget):
         self.lbl_preset = QLabel()
         g_preset_row.addWidget(self.lbl_preset)
         self.global_preset_combo = SearchableComboBox()
+        self.global_preset_combo.setMinimumWidth(280)
+        self.global_preset_combo.setMaximumWidth(560)
         self.global_preset_combo.setMaxVisibleItems(16)
         self.global_preset_combo.currentIndexChanged.connect(
             lambda _i: self._on_candidate_preset_selected(
@@ -408,12 +416,13 @@ class ShaderPanel(QWidget):
                 self.global_preset_combo, for_global=True
             )
         )
-        g_preset_row.addWidget(self.global_preset_combo, 1)
+        g_preset_row.addWidget(self.global_preset_combo)
 
         self.btn_apply_global_preset = QPushButton()
         self.btn_apply_global_preset.setIcon(fa_icon("check", "success"))
         self.btn_apply_global_preset.clicked.connect(self._on_apply_global_preset)
         g_preset_row.addWidget(self.btn_apply_global_preset)
+        g_preset_row.addStretch(1)
         gv.addLayout(g_preset_row)
 
         root.addWidget(self.global_box)
@@ -488,6 +497,7 @@ class ShaderPanel(QWidget):
         # Right pane: Shader Inspector (integrity check + inline parameters)
         self.inspector_box = QGroupBox()
         iv = QVBoxLayout(self.inspector_box)
+        self._inspector_layout = iv
 
         self.inspector_title_lbl = QLabel()
         self.inspector_title_lbl.setWordWrap(True)
@@ -565,6 +575,10 @@ class ShaderPanel(QWidget):
             self.global_info_lbl.setText(tr("Статус: не загружено"))
         self.chk_global_enable.setText(tr("Включить шейдеры глобально"))
         self.btn_global_toggle.setText(tr("Сохранить"))
+        self.btn_reset_preview.setText(tr("Сбросить"))
+        self.btn_reset_preview.setToolTip(
+            tr("Сбросить все несохранённые выборы, фильтры и предпросмотр к текущему состоянию на диске")
+        )
         self.btn_auto_recommend.setText(tr("Подобрать оптимальные..."))
         self.btn_refresh.setText(tr("Обновить"))
 
@@ -644,6 +658,7 @@ class ShaderPanel(QWidget):
         valid = self.config.is_valid_retroarch_dir()
         for w in (
             self.btn_global_toggle,
+            self.btn_reset_preview,
             self.btn_auto_recommend,
             self.btn_refresh,
             self.btn_apply_global_preset,
@@ -743,6 +758,47 @@ class ShaderPanel(QWidget):
             if idx >= 0:
                 combo.setCurrentIndex(idx)
             combo.blockSignals(False)
+
+    def _sync_preset_combo_to_path(
+        self, combo: SearchableComboBox, target_path: Path | None
+    ) -> None:
+        combo.blockSignals(True)
+        try:
+            if target_path is not None:
+                for i in range(combo.count()):
+                    data = combo.itemData(i)
+                    if isinstance(data, Path) and data == target_path:
+                        combo.setCurrentIndex(i)
+                        return
+            if combo.count() > 0:
+                combo.setCurrentIndex(0)
+        finally:
+            combo.blockSignals(False)
+
+    def _on_reset_unsaved(self) -> None:
+        """Discard uncommitted UI selections, parameter edits, and candidate preview."""
+        self._preview_candidate = None
+        if self._global_state is not None:
+            self.chk_global_enable.blockSignals(True)
+            self.chk_global_enable.setChecked(self._global_state.shader_enable)
+            self.chk_global_enable.blockSignals(False)
+        all_idx = self.category_combo.findData("all")
+        if all_idx >= 0 and self.category_combo.currentIndex() != all_idx:
+            self.category_combo.blockSignals(True)
+            self.category_combo.setCurrentIndex(all_idx)
+            self.category_combo.blockSignals(False)
+        self._rebuild_preset_combos()
+        global_path = (
+            self._global_state.global_preset_path
+            if self._global_state is not None and self._global_state.global_preset_exists
+            else None
+        )
+        self._sync_preset_combo_to_path(self.global_preset_combo, global_path)
+        selected = self._selected_core_row()
+        core_path = selected.preset_path if selected is not None and selected.preset_exists else None
+        self._sync_preset_combo_to_path(self.core_preset_combo, core_path)
+        self._refresh_inspector()
+        self.status_lbl.setText(tr("Несохранённые изменения сброшены."))
 
     def _on_preset_filter_changed(self) -> None:
         self._rebuild_preset_combos()
@@ -1082,10 +1138,31 @@ class ShaderPanel(QWidget):
         if self._inspected_preset is not None and self._inspected_preset.is_file():
             self._edit_shader_preset(self._inspected_preset)
 
+    def apply_ui_mode(self, mode: str) -> None:
+        """Show/hide advanced shader controls for Simple vs Pro interface mode."""
+        is_pro = (mode or "pro").strip().lower() == "pro"
+        for w in (
+            self.btn_copy_core_global,
+            self.btn_core_del_preset,
+            self.lbl_passes_header,
+            self.passes_list,
+            self.lbl_params_header,
+            self.params_scroll,
+            self.btn_save_params,
+            self.btn_edit_raw,
+        ):
+            w.setVisible(is_pro)
+        self._inspector_layout.setStretchFactor(self.preview_widget, 0 if is_pro else 1)
+        self._inspector_layout.setStretchFactor(self.params_scroll, 1 if is_pro else 0)
+        self.preview_widget.set_expanded_mode(not is_pro)
+        QTimer.singleShot(0, self.preview_widget._apply_scaled_pixmap)
+
     def _on_core_shader_double_clicked(self, row: int, _column: int) -> None:
         if not (0 <= row < len(self._core_rows)):
             return
         self.cores_table.selectRow(row)
+        if (self.config.ui_mode or "pro").strip().lower() != "pro":
+            return
         core_row = self._core_rows[row]
         preset_path = core_row.preset_path if core_row.preset_exists else None
         if preset_path is None and self._global_state and self._global_state.global_preset_exists:

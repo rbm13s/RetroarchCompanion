@@ -429,11 +429,13 @@ class ShaderPreviewWidget(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
 
-        ctrl = QHBoxLayout()
+        ctrl_header = QHBoxLayout()
         self.lbl_header = QLabel()
-        ctrl.addWidget(self.lbl_header)
-        ctrl.addStretch(1)
+        ctrl_header.addWidget(self.lbl_header)
+        ctrl_header.addStretch(1)
+        layout.addLayout(ctrl_header)
 
+        ctrl = QHBoxLayout()
         self.btn_pick_shot = QPushButton()
         self.btn_pick_shot.setIcon(fa_icon("image", "primary"))
         self.btn_pick_shot.clicked.connect(self._on_pick_screenshot)
@@ -448,6 +450,8 @@ class ShaderPreviewWidget(QWidget):
         self.chk_original.toggled.connect(self._render)
         ctrl.addWidget(self.chk_original)
 
+        ctrl.addStretch(1)
+
         self.btn_expand = QPushButton()
         self.btn_expand.setIcon(fa_icon("expand", "primary"))
         self.btn_expand.clicked.connect(self.open_large_preview)
@@ -457,17 +461,16 @@ class ShaderPreviewWidget(QWidget):
         self.preview_lbl = _ClickablePreviewLabel()
         self.preview_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setWordWrap(True)
-        self.preview_lbl.setMinimumHeight(210)
-        self.preview_lbl.setMaximumHeight(320)
+        self.preview_lbl.setMinimumSize(320, 260)
         self.preview_lbl.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored
         )
         self.preview_lbl.setCursor(Qt.CursorShape.PointingHandCursor)
         self.preview_lbl.setStyleSheet(
             "QLabel { background-color: #111318; border: 1px solid #353945; border-radius: 4px; color: #9aa0a6; }"
         )
         self.preview_lbl.clicked.connect(self.open_large_preview)
-        layout.addWidget(self.preview_lbl)
+        layout.addWidget(self.preview_lbl, 1)
 
         self.note_lbl = QLabel()
         self.note_lbl.setStyleSheet("color: #9aa0a6; font-size: 11px;")
@@ -475,6 +478,16 @@ class ShaderPreviewWidget(QWidget):
 
         self.retranslate_ui()
         self.clear_preview()
+
+    def set_expanded_mode(self, expanded: bool) -> None:
+        """Let the preview expand to fill the inspector in Simple mode, or stay compact in Pro mode."""
+        if expanded:
+            self.preview_lbl.setMinimumSize(320, 280)
+            self.preview_lbl.setMaximumSize(16777215, 16777215)
+        else:
+            self.preview_lbl.setMinimumSize(320, 220)
+            self.preview_lbl.setMaximumSize(16777215, 320)
+        self._apply_scaled_pixmap()
 
     def retranslate_ui(self) -> None:
         self.lbl_header.setText(tr("Предпросмотр шейдера (GPU):"))
@@ -613,8 +626,8 @@ class ShaderPreviewWidget(QWidget):
             retroarch_dir=self._retroarch_dir,
             custom_image_path=self._custom_image_path,
             show_original=self.chk_original.isChecked(),
-            width=512,
-            height=320,
+            width=960,
+            height=600,
         )
         self._last_image = img
         self._last_error = err
@@ -631,8 +644,8 @@ class ShaderPreviewWidget(QWidget):
         if self._last_image is None:
             return
         pix = QPixmap.fromImage(self._last_image)
-        avail_w = max(280, self.preview_lbl.width() - 8)
-        avail_h = max(200, self.preview_lbl.height() - 8)
+        avail_w = max(120, self.preview_lbl.width() - 8)
+        avail_h = max(120, self.preview_lbl.height() - 8)
         self.preview_lbl.setPixmap(
             pix.scaled(
                 avail_w,
