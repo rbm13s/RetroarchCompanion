@@ -82,7 +82,7 @@ class FirstRunDialog(QDialog):
         self._candidates = (
             candidates if candidates is not None else detect_candidate_retroarch_dirs()
         )
-        self.resize(660, 400)
+        self.resize(660, 440)
         self._build_ui()
         self._retranslate()
 
@@ -108,6 +108,14 @@ class FirstRunDialog(QDialog):
         self.lang_combo.currentIndexChanged.connect(self._on_language_changed)
         self.lang_row_lbl = QLabel()
         form.addRow(self.lang_row_lbl, self.lang_combo)
+
+        self.mode_combo = SearchableComboBox()
+        self.mode_combo.addItem("", "simple")
+        self.mode_combo.addItem("", "pro")
+        mode_idx = self.mode_combo.findData(self.config.ui_mode)
+        self.mode_combo.setCurrentIndex(mode_idx if mode_idx >= 0 else 0)
+        self.mode_row_lbl = QLabel()
+        form.addRow(self.mode_row_lbl, self.mode_combo)
 
         path_row = QHBoxLayout()
         default_text = self.config.retroarch_dir.strip()
@@ -185,6 +193,10 @@ class FirstRunDialog(QDialog):
         self.lang_combo.setItemText(0, tr("Авто (язык системы)"))
         self.lang_combo.setItemText(1, tr("English"))
         self.lang_combo.setItemText(2, tr("Русский"))
+
+        self.mode_row_lbl.setText(tr("Режим интерфейса:"))
+        self.mode_combo.setItemText(0, tr("Простой (рекомендуется для новичков)"))
+        self.mode_combo.setItemText(1, tr("Pro (все инструменты и вкладки)"))
 
         self.path_row_lbl.setText(tr("Папка RetroArch:"))
         self._retranslate_device_ui()
@@ -308,6 +320,7 @@ class FirstRunDialog(QDialog):
                 return
         self.config.retroarch_dir = chosen
         self.config.language = str(self.lang_combo.currentData() or "auto")
+        self.config.ui_mode = str(self.mode_combo.currentData() or "simple")
         set_language(self.config.language)
         self._create_device_profile(chosen)
         try:

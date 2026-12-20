@@ -26,6 +26,7 @@ DEFAULT_REPO_OVERRIDES: dict[str, str] = {}
 
 VALID_LANGUAGE_SETTINGS = ("auto", *SUPPORTED_LANGUAGES)
 VALID_THUMBNAIL_SOURCES = ("auto", "libretro", "wayback", "github", "offline")
+VALID_UI_MODES = ("simple", "pro")
 
 
 def encode_manual_match(
@@ -97,6 +98,7 @@ class AppConfig:
 
     retroarch_dir: str = ""
     language: str = "auto"
+    ui_mode: str = "simple"
     enabled_types: list[str] = field(
         default_factory=lambda: ["Named_Snaps", "Named_Titles"]
     )
@@ -196,6 +198,14 @@ class AppConfig:
         lang_raw = _safe_str(data.get("language"), "auto").strip().lower()
         language = lang_raw if lang_raw in VALID_LANGUAGE_SETTINGS else "auto"
 
+        # Existing configs created before ui_mode was introduced default to "pro"
+        # so current users do not lose access to controls unexpectedly.
+        if "ui_mode" not in data:
+            ui_mode = "pro"
+        else:
+            raw_ui_mode = _safe_str(data.get("ui_mode"), "pro").strip().lower()
+            ui_mode = raw_ui_mode if raw_ui_mode in VALID_UI_MODES else "pro"
+
         threshold = _safe_float(data.get("fuzzy_threshold"), 0.85, 0.50, 1.00)
         workers = _safe_int(data.get("download_workers"), 4, 1, 8)
         thumbnail_source = _safe_str(data.get("thumbnail_source"), "auto").strip().lower()
@@ -258,6 +268,7 @@ class AppConfig:
         return cls(
             retroarch_dir=_safe_str(data.get("retroarch_dir"), "").strip(),
             language=language,
+            ui_mode=ui_mode,
             enabled_types=enabled,
             fuzzy_threshold=threshold,
             github_token=_safe_str(data.get("github_token"), ""),

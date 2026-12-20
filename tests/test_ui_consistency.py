@@ -32,7 +32,7 @@ def test_workspace_tabs_share_consistent_control_zones(qapp, tmp_path: Path):
     """All 4 main tabs follow the same Row 1 (context+refresh) -> Row 2 (bulk) -> Search/Filter -> Actions/Bottom zones."""
     ra_dir = tmp_path / "retroarch_ui"
     (ra_dir / "playlists").mkdir(parents=True)
-    cfg = AppConfig(retroarch_dir=str(ra_dir))
+    cfg = AppConfig(retroarch_dir=str(ra_dir), ui_mode="pro")
 
     win = MainWindow(config=cfg)
     try:
@@ -230,7 +230,7 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
 
     ra_dir = tmp_path / "retroarch_tables"
     (ra_dir / "playlists").mkdir(parents=True)
-    cfg = AppConfig(retroarch_dir=str(ra_dir))
+    cfg = AppConfig(retroarch_dir=str(ra_dir), ui_mode="pro")
 
     win = MainWindow(config=cfg)
     dialogs = [
@@ -329,7 +329,7 @@ def test_table_sorting_keeps_backing_lists_and_row_maps_synced(qapp, tmp_path: P
         encoding="utf-8",
     )
 
-    cfg = AppConfig(retroarch_dir=str(ra_dir))
+    cfg = AppConfig(retroarch_dir=str(ra_dir), ui_mode="pro")
     win = MainWindow(config=cfg)
     try:
         # Tab 0: MainWindow.games_table
@@ -426,7 +426,7 @@ def test_all_comboboxes_in_main_window_and_dialogs_are_searchable(qapp, tmp_path
 
     ra_dir = tmp_path / "ra_combos"
     (ra_dir / "playlists").mkdir(parents=True)
-    cfg = AppConfig(retroarch_dir=str(ra_dir))
+    cfg = AppConfig(retroarch_dir=str(ra_dir), ui_mode="pro")
 
     win = MainWindow(config=cfg)
     dialogs = [

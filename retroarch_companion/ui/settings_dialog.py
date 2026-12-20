@@ -76,6 +76,11 @@ class SettingsDialog(QDialog):
         self.lang_combo.addItem("Русский", "ru")
         form.addRow(tr("Язык интерфейса:"), self.lang_combo)
 
+        self.ui_mode_combo = SearchableComboBox()
+        self.ui_mode_combo.addItem(tr("Простой (базовые функции)"), "simple")
+        self.ui_mode_combo.addItem(tr("Pro (все инструменты и вкладки)"), "pro")
+        form.addRow(tr("Режим интерфейса:"), self.ui_mode_combo)
+
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.50, 1.00)
         self.threshold_spin.setSingleStep(0.05)
@@ -167,6 +172,7 @@ class SettingsDialog(QDialog):
         ss_hint.setWordWrap(True)
         ss_hint.setStyleSheet("color: #aaa; font-size: 11px;")
         ss_layout.addWidget(ss_hint)
+        ss_group.setVisible(False)
         root.addWidget(ss_group)
 
         # SteamGridDB API v2
@@ -257,6 +263,8 @@ class SettingsDialog(QDialog):
         self.retroarch_edit.setText(self.config.retroarch_dir)
         lang_idx = self.lang_combo.findData(self.config.language)
         self.lang_combo.setCurrentIndex(lang_idx if lang_idx >= 0 else 0)
+        mode_idx = self.ui_mode_combo.findData(self.config.ui_mode)
+        self.ui_mode_combo.setCurrentIndex(mode_idx if mode_idx >= 0 else 0)
         self.threshold_spin.setValue(self.config.fuzzy_threshold)
         self.workers_spin.setValue(self.config.download_workers)
         source_idx = self.source_combo.findData(self.config.thumbnail_source)
@@ -327,6 +335,7 @@ class SettingsDialog(QDialog):
         new_lang = str(self.lang_combo.currentData() or "auto")
         self.language_changed = new_lang != self._initial_language
         self.config.language = new_lang
+        self.config.ui_mode = str(self.ui_mode_combo.currentData() or "pro")
         set_language(new_lang)
 
         self.config.fuzzy_threshold = float(self.threshold_spin.value())

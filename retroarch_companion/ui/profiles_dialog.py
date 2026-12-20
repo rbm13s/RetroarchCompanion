@@ -63,13 +63,21 @@ class ProfilesDialog(QDialog):
         self._mtp_discover_worker: _MtpDiscoverWorker | None = None
         self._stopping = False
 
-        self.setWindowTitle(tr("Профили устройств и перенос плейлистов"))
+        is_pro = (config.ui_mode or "pro").strip().lower() == "pro"
+        self.setWindowTitle(
+            tr("Профили устройств и перенос плейлистов")
+            if is_pro
+            else tr("Профили устройств")
+        )
         self.setWindowIcon(fa_icon("hard-drive", "primary"))
         self.resize(960, 560)
 
         self._build_ui()
+        self.tabs.setTabVisible(1, is_pro)
+        self.btn_deploy.setVisible(is_pro)
         self._refresh_table()
-        self._refresh_migrate_combos()
+        if is_pro:
+            self._refresh_migrate_combos()
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)

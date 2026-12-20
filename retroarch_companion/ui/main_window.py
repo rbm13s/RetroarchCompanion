@@ -96,7 +96,7 @@ from .qt_utils import (
     stop_worker_safely,
 )
 from .remap_dialog import RemapDialog
-from .retroarch_config_dialog import RetroArchConfigDialog
+from .retroarch_config_dialog import RetroArchConfigDialog, _VersionDetectWorker
 from .report_dialog import ReportDialog
 from .saves_dialog import SavesDialog
 from .searchable_combo import SearchableComboBox
@@ -133,8 +133,8 @@ class _PreviewCard(QGroupBox):
         layout = QVBoxLayout(self)
         self.image_label = QLabel()
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.image_label.setMinimumSize(180, 140)
-        self.image_label.setMaximumHeight(210)
+        self.image_label.setMinimumSize(180, 180)
+        self.image_label.setMaximumHeight(280)
         self.image_label.setStyleSheet(
             "border: 1px solid #444; border-radius: 4px; background: #1e1e1e; color: #999;"
         )
@@ -310,6 +310,11 @@ class MainWindow(QMainWindow):
         self._thumb_stats_worker: _ThumbDiskStatsWorker | None = None
         self._mtp_pull_worker: _MtpPullWorker | None = None
         self._cdn_probe_worker: CdnProbeWorker | None = None
+        self._ra_version_worker: _VersionDetectWorker | None = None
+        self._ra_version_gen: int = 0
+        self._ra_version_dir: Path | None = None
+        self._ra_version_pending_dir: Path | None = None
+        self._ra_version_info: object | None = None
         self._thumb_stats_gen: int = 0
         self._thumb_disk_stats: dict[str, PlaylistThumbDiskStats] = {}
         self._match_worker: MatchWorker | None = None
@@ -403,8 +408,10 @@ class MainWindow(QMainWindow):
         self.lbl_ra_dir = QLabel()
         top_bar.addWidget(self.lbl_ra_dir)
         self.retroarch_edit = QLineEdit(self.config.retroarch_dir)
+        self.retroarch_edit.setMinimumWidth(240)
+        self.retroarch_edit.setMaximumWidth(660)
         self.retroarch_edit.returnPressed.connect(self._on_retroarch_path_edited)
-        top_bar.addWidget(self.retroarch_edit, 1)
+        top_bar.addWidget(self.retroarch_edit, 2)
 
         self.btn_browse = QPushButton()
         self.btn_browse.setIcon(fa_icon("folder-open", "folder"))
@@ -416,17 +423,20 @@ class MainWindow(QMainWindow):
         self.btn_refresh.clicked.connect(self._on_retroarch_path_edited)
         top_bar.addWidget(self.btn_refresh)
 
-        top_bar.addSpacing(12)
+        self.ra_version_label = QLabel()
+        self.ra_version_label.setStyleSheet(
+            "QLabel { color: #9aa0a6; background: rgba(255,255,255,0.06); "
+            "border: 1px solid #353945; border-radius: 4px; padding: 2px 7px; font-size: 11px; }"
+        )
+        self.ra_version_label.setVisible(False)
+        top_bar.addWidget(self.ra_version_label)
+
+        top_bar.addStretch(1)
 
         self.btn_settings = QPushButton()
         self.btn_settings.setIcon(fa_icon("gear"))
         self.btn_settings.clicked.connect(self._open_settings_dialog)
         top_bar.addWidget(self.btn_settings)
-
-        self.btn_backup = QPushButton()
-        self.btn_backup.setIcon(fa_icon("file-zipper", "warning"))
-        self.btn_backup.clicked.connect(self._open_backup_dialog)
-        top_bar.addWidget(self.btn_backup)
 
         self.btn_cleanup = QPushButton()
         self.btn_cleanup.setIcon(fa_icon("broom", "warning"))
@@ -451,6 +461,9 @@ class MainWindow(QMainWindow):
         self.act_saves = self.tools_menu.addAction(
             fa_icon("floppy-disk", "success"), "", self._open_saves_dialog
         )
+        self.act_backup = self.tools_menu.addAction(
+            fa_icon("file-zipper", "warning"), "", self._open_backup_dialog
+        )
         self.act_optimizer = self.tools_menu.addAction(
             fa_icon("compress", "warning"), "", self._open_optimizer_dialog
         )
@@ -467,6 +480,11 @@ class MainWindow(QMainWindow):
         self.btn_tools.setMenu(self.tools_menu)
         top_bar.addWidget(self.btn_tools)
 
+        self.btn_ui_mode = QPushButton()
+        self.btn_ui_mode.setCheckable(True)
+        self.btn_ui_mode.clicked.connect(self._on_toggle_ui_mode)
+        top_bar.addWidget(self.btn_ui_mode)
+
         main_layout.addLayout(top_bar)
 
         self.mode_tabs = QTabWidget()
@@ -481,7 +499,8 @@ class MainWindow(QMainWindow):
         self.lbl_playlist = QLabel()
         thumbs_ctx_row.addWidget(self.lbl_playlist)
         self.playlist_combo = SearchableComboBox()
-        self.playlist_combo.setMinimumWidth(220)
+        self.playlist_combo.setMinimumWidth(260)
+        self.playlist_combo.setMaximumWidth(420)
         self.playlist_combo.setMaxVisibleItems(16)
         self.playlist_combo.currentIndexChanged.connect(self._on_playlist_changed)
         thumbs_ctx_row.addWidget(self.playlist_combo)
@@ -500,7 +519,8 @@ class MainWindow(QMainWindow):
         thumbs_ctx_row.addSpacing(10)
         self.repo_label = QLabel()
         self.repo_label.setStyleSheet("color: #aaa;")
-        thumbs_ctx_row.addWidget(self.repo_label, 1)
+        thumbs_ctx_row.addWidget(self.repo_label)
+        thumbs_ctx_row.addStretch(1)
 
         self.btn_disk_stats = QPushButton()
         self.btn_disk_stats.setIcon(fa_icon("chart-pie", "accent"))
@@ -638,7 +658,7 @@ class MainWindow(QMainWindow):
             )
             self.preview_cards[t_type] = card
             previews_row.addWidget(card, 1)
-        right_layout.addLayout(previews_row, 1)
+        right_layout.addLayout(previews_row)
 
         # Game action buttons (Row A: per-game actions, destructive right-aligned)
         game_actions = QHBoxLayout()
@@ -670,6 +690,7 @@ class MainWindow(QMainWindow):
         self.btn_reset_match.setVisible(False)
         game_actions.addWidget(self.btn_reset_match)
         right_layout.addLayout(game_actions)
+        right_layout.addStretch(1)
 
         # Row B: Open folders (right-aligned)
         folders_row = QHBoxLayout()
@@ -749,6 +770,75 @@ class MainWindow(QMainWindow):
         self.retranslate_ui()
         self._refresh_profile_combo()
         self._update_game_action_buttons(False)
+        self.apply_ui_mode()
+
+    def _update_ui_mode_button(self) -> None:
+        is_pro = (self.config.ui_mode or "pro").strip().lower() == "pro"
+        self.btn_ui_mode.blockSignals(True)
+        self.btn_ui_mode.setChecked(is_pro)
+        self.btn_ui_mode.blockSignals(False)
+        if is_pro:
+            self.btn_ui_mode.setIcon(fa_icon("toggle-on", "accent"))
+            self.btn_ui_mode.setText(tr("Режим: Pro"))
+            self.btn_ui_mode.setToolTip(
+                tr("Нажмите, чтобы переключиться в упрощённый режим (Simple)")
+            )
+        else:
+            self.btn_ui_mode.setIcon(fa_icon("toggle-off", "muted"))
+            self.btn_ui_mode.setText(tr("Режим: Простой"))
+            self.btn_ui_mode.setToolTip(
+                tr("Нажмите, чтобы включить расширенный режим (Pro) со всеми инструментами")
+            )
+
+    def apply_ui_mode(self) -> None:
+        """Apply Simple vs Pro interface visibility across tabs, toolbar, and panels."""
+        mode = (self.config.ui_mode or "pro").strip().lower()
+        is_pro = mode == "pro"
+        self._update_ui_mode_button()
+
+        # Top bar & Tools menu (Backup & Check BIOS stay visible in Simple)
+        self.btn_cleanup.setVisible(is_pro)
+        self.act_ra_config.setVisible(is_pro)
+        self.act_profiles.setText(
+            tr("Профили устройств и перенос...")
+            if is_pro
+            else tr("Профили устройств...")
+        )
+        self.act_optimizer.setVisible(is_pro)
+        self.act_remaps.setVisible(is_pro)
+        self.act_history.setVisible(is_pro)
+
+        # Hide Playlists tab completely in Simple mode
+        if not is_pro and self.mode_tabs.currentIndex() == 3:
+            self.mode_tabs.setCurrentIndex(0)
+        self.mode_tabs.setTabVisible(3, is_pro)
+
+        # Tab 0 (Thumbnails) advanced controls
+        for w in (
+            self.btn_disk_stats,
+            self.btn_refresh_index,
+            self.btn_report,
+            self.btn_dl_game_overwrite,
+            self.btn_reset_match,
+            self.info_group,
+            self.repo_label,
+            self.log_group,
+        ):
+            w.setVisible(is_pro)
+        for card in self.preview_cards.values():
+            card.meta_label.setVisible(is_pro)
+
+        # Tab 1 (Overlays) & Tab 2 (Shaders)
+        self.overlay_panel.apply_ui_mode(mode)
+        self.shader_panel.apply_ui_mode(mode)
+
+    def _on_toggle_ui_mode(self) -> None:
+        self.config.ui_mode = "pro" if self.btn_ui_mode.isChecked() else "simple"
+        try:
+            self.config.save()
+        except OSError as exc:
+            logger.warning("Failed to save ui_mode: %s", exc)
+        self.apply_ui_mode()
 
     def retranslate_ui(self) -> None:
         self.setWindowTitle(APP_TITLE)
@@ -756,21 +846,24 @@ class MainWindow(QMainWindow):
         self.lbl_ra_dir.setText(tr("Папка RetroArch:"))
         self.btn_browse.setText(tr("Обзор..."))
         self.btn_refresh.setText(tr("Обновить"))
+        self._update_ra_version_label()
         self.btn_settings.setText(tr("Настройки"))
-        self.btn_backup.setText(tr("Бэкап (7z)..."))
-        self.btn_backup.setToolTip(
-            tr("Упаковать сохранения, конфиги и плейлисты в архив .7z")
-        )
         self.btn_cleanup.setText(tr("Очистка и ремонт..."))
         self.btn_cleanup.setToolTip(
             tr("Безопасный поиск неиспользуемых файлов (карантин) и ремонт ядер в *.lpl")
         )
         self.btn_bios.setText(tr("Проверка BIOS..."))
+        self._update_ui_mode_button()
         self.btn_bios.setToolTip(
             tr("Проверить наличие, регистр имён и MD5-хеши BIOS-файлов в папке system/")
         )
         self.btn_tools.setText(tr("Инструменты ▾"))
-        self.act_profiles.setText(tr("Профили устройств и перенос..."))
+        is_pro = (self.config.ui_mode or "pro").strip().lower() == "pro"
+        self.act_profiles.setText(
+            tr("Профили устройств и перенос...")
+            if is_pro
+            else tr("Профили устройств...")
+        )
         self.btn_mtp_sync.setText(tr("MTP (Pull / Push)"))
         self.btn_mtp_sync.setToolTip(
             tr("Синхронизация активного MTP-профиля с Nintendo Switch по USB")
@@ -778,6 +871,10 @@ class MainWindow(QMainWindow):
         self._update_mtp_button_visibility()
         self.act_ra_config.setText(tr("Редактор конфигурации RetroArch..."))
         self.act_saves.setText(tr("Сохранения и синхронизация..."))
+        self.act_backup.setText(tr("Бэкап (7z)..."))
+        self.act_backup.setToolTip(
+            tr("Упаковать сохранения, конфиги и плейлисты в архив .7z")
+        )
         self.act_optimizer.setText(tr("Оптимизация места (PNG / CHD)..."))
         self.act_remaps.setText(tr("Редактор ремапов (config/remaps/)..."))
         self.act_cheats.setText(tr("Менеджер читов (cheats/)..."))
@@ -976,13 +1073,18 @@ class MainWindow(QMainWindow):
             self._index_worker is not None and self._index_worker.isRunning()
         )
         has_pl = valid_dir and bool(self.playlists)
-        self.btn_backup.setEnabled(valid_dir and not busy)
         self.btn_cleanup.setEnabled(valid_dir and not busy)
         self.btn_bios.setEnabled(valid_dir and not busy)
         self.btn_tools.setEnabled(not busy)
         self.profile_combo.setEnabled(not busy)
         self.btn_profiles.setEnabled(not busy)
-        for act in (self.act_saves, self.act_optimizer, self.act_remaps, self.act_cheats):
+        for act in (
+            self.act_saves,
+            self.act_backup,
+            self.act_optimizer,
+            self.act_remaps,
+            self.act_cheats,
+        ):
             act.setEnabled(valid_dir and not busy)
         self.btn_dl_playlist.setEnabled(has_pl and not busy)
         self.btn_dl_all.setEnabled(has_pl and not busy)
@@ -1001,7 +1103,6 @@ class MainWindow(QMainWindow):
             self.btn_browse,
             self.btn_refresh_index,
             self.btn_settings,
-            self.btn_backup,
             self.btn_cleanup,
             self.btn_bios,
             self.btn_tools,
@@ -1103,6 +1204,7 @@ class MainWindow(QMainWindow):
 
     def reload_playlists(self) -> None:
         """Scan playlists directory and local thumbnails."""
+        self._start_ra_version_detect()
         prev_name = self.playlist_combo.currentData()
         self._cancel_match_worker()
         self._thumb_stats_gen += 1
@@ -2888,6 +2990,68 @@ class MainWindow(QMainWindow):
         elif dlg.synced_pull:
             self.reload_playlists()
 
+    def _start_ra_version_detect(self) -> None:
+        if self._stopping:
+            return
+        if not self.config.is_valid_retroarch_dir():
+            self._ra_version_gen += 1
+            self._ra_version_dir = None
+            self._ra_version_pending_dir = None
+            self._ra_version_info = None
+            self._update_ra_version_label()
+            return
+        target_dir = Path(self.config.retroarch_dir)
+        if self._ra_version_dir != target_dir:
+            self._ra_version_info = None
+            self._update_ra_version_label()
+        if self._ra_version_worker is not None and self._ra_version_worker.isRunning():
+            self._ra_version_pending_dir = target_dir
+            return
+        self._ra_version_gen += 1
+        self._ra_version_dir = target_dir
+        self._ra_version_pending_dir = None
+        gen = self._ra_version_gen
+        worker = _VersionDetectWorker(target_dir, parent=self)
+        worker.detected.connect(lambda info, g=gen: self._on_ra_version_detected(g, info))
+        worker.finished.connect(self._on_ra_version_worker_done)
+        self._ra_version_worker = worker
+        worker.start()
+
+    def _on_ra_version_detected(self, gen: int, info: object) -> None:
+        if self._stopping or gen != self._ra_version_gen:
+            return
+        self._ra_version_info = info
+        self._update_ra_version_label()
+
+    def _on_ra_version_worker_done(self) -> None:
+        if self._ra_version_worker is not None:
+            self._ra_version_worker.deleteLater()
+            self._ra_version_worker = None
+        if self._ra_version_pending_dir is not None and not self._stopping:
+            pending = self._ra_version_pending_dir
+            self._ra_version_pending_dir = None
+            if self.config.is_valid_retroarch_dir() and Path(self.config.retroarch_dir) == pending:
+                self._start_ra_version_detect()
+
+    def _update_ra_version_label(self) -> None:
+        info = self._ra_version_info
+        ver = getattr(info, "version", None) if info is not None else None
+        if not ver:
+            self.ra_version_label.clear()
+            self.ra_version_label.setToolTip("")
+            self.ra_version_label.setVisible(False)
+            return
+        source = str(getattr(info, "source", "") or "unknown")
+        self.ra_version_label.setText(f"RetroArch v{ver}")
+        self.ra_version_label.setToolTip(
+            tr(
+                "Версия RetroArch: {version} (источник: {source})",
+                version=ver,
+                source=source,
+            )
+        )
+        self.ra_version_label.setVisible(True)
+
     def _open_retroarch_config_dialog(self) -> None:
         if not self.config.is_valid_retroarch_dir():
             QMessageBox.warning(self, tr("RetroArch не найден"), tr("Сначала укажите папку RetroArch."))
@@ -3016,6 +3180,7 @@ class MainWindow(QMainWindow):
         if dlg.exec() == SettingsDialog.DialogCode.Accepted:
             self.retroarch_edit.setText(self.config.retroarch_dir)
             self.overlay_panel.bezel_client.update_token(self.config.github_token)
+            self.apply_ui_mode()
 
             if dlg.cache_cleared:
                 self._matchers.clear()
@@ -3089,6 +3254,7 @@ class MainWindow(QMainWindow):
         stop_worker_safely(self._thumb_stats_worker, 1500)
         stop_worker_safely(self._mtp_pull_worker, 1500)
         stop_worker_safely(self._cdn_probe_worker, 1500)
+        stop_worker_safely(self._ra_version_worker, 1500)
         self._match_worker = None
         self._preview_worker = None
         self._download_worker = None
@@ -3096,6 +3262,7 @@ class MainWindow(QMainWindow):
         self._thumb_stats_worker = None
         self._mtp_pull_worker = None
         self._cdn_probe_worker = None
+        self._ra_version_worker = None
         for client in (
             getattr(self, "client", None),
             getattr(self, "ss_client", None),

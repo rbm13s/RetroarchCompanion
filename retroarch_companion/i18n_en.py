@@ -3,6 +3,24 @@
 from __future__ import annotations
 
 EXTRA_RU_TO_EN: dict[str, str] = {
+    "Заменять существующие оверлеи и конфиги": "Overwrite existing overlays and configs",
+    "Перезаписать уже установленные оверлеи и конфиги выбранным репозиторием, чтобы все игры плейлиста были в единой теме.": (
+        "Overwrite already installed overlays and configs using the selected repository so every game in the playlist shares one theme."
+    ),
+    "Перезаписать уже установленные оверлеи и конфиги выбранным стилем Bezel Project, чтобы все игры были в единой теме.": (
+        "Overwrite already installed overlays and configs using the selected Bezel Project style so all games share one theme."
+    ),
+    "Найти и скачать оверлеи из GitHub (<b>{repo}</b>) для всех <b>{count}</b> игр (существующие будут заменены).": (
+        "Find and download overlays from GitHub (<b>{repo}</b>) for all <b>{count}</b> games (existing files will be replaced)."
+    ),
+    "Нет игр": "No games",
+    "В выбранном плейлисте нет игр.": "The selected playlist has no games.",
+    "Версия RetroArch: {version} (источник: {source})": "RetroArch version: {version} (source: {source})",
+    "Сбросить": "Reset",
+    "Сбросить все несохранённые выборы, фильтры и предпросмотр к текущему состоянию на диске": (
+        "Discard all unsaved selections, filters, and preview edits and return to the saved state on disk"
+    ),
+    "Несохранённые изменения сброшены.": "Unsaved changes discarded.",
     "Источник эскизов:": "Thumbnail source:",
     "Авто (Libretro CDN → Web Archive → GitHub)": "Auto (Libretro CDN → Web Archive → GitHub)",
     "Только Libretro CDN ({status})": "Libretro CDN only ({status})",
@@ -1510,6 +1528,7 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     ),
     "Префикс путей ROM:": "ROM path prefix:",
     "Профили устройств": "Device Profiles",
+    "Профили устройств...": "Device Profiles...",
     "Профили устройств и перенос плейлистов": "Device Profiles & Playlist Migration",
     "Профили устройств и перенос...": "Device Profiles & Migration...",
     "Профиль": "Profile",
@@ -2351,5 +2370,18 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     ),
     "Будет создан профиль устройства и выбран активным.": (
         "A device profile will be created and set as active."
+    ),
+    # Simple / Pro UI mode
+    "Режим интерфейса:": "Interface mode:",
+    "Простой (базовые функции)": "Simple (core features)",
+    "Простой (рекомендуется для новичков)": "Simple (recommended for beginners)",
+    "Pro (все инструменты и вкладки)": "Pro (all tools and tabs)",
+    "Режим: Pro": "Mode: Pro",
+    "Режим: Простой": "Mode: Simple",
+    "Нажмите, чтобы переключиться в упрощённый режим (Simple)": (
+        "Click to switch to Simple mode"
+    ),
+    "Нажмите, чтобы включить расширенный режим (Pro) со всеми инструментами": (
+        "Click to enable Pro mode with all tools and tabs"
     ),
 }

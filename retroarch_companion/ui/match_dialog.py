@@ -748,6 +748,7 @@ class MatchDialog(QDialog):
         layout.addLayout(btn_row)
 
         ss_tab_idx = self.tabs.addTab(tab, fa_icon("globe", "accent"), "ScreenScraper")
+        self.tabs.setTabVisible(ss_tab_idx, False)
         self.tabs.setTabVisible(ss_tab_idx, configured)
 
     def _cleaned_query_for_game(self) -> str:

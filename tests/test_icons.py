@@ -120,7 +120,6 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
             "btn_browse",
             "btn_refresh",
             "btn_settings",
-            "btn_backup",
             "btn_cleanup",
             "btn_bios",
             "btn_tools",
@@ -129,7 +128,7 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
             assert not btn.icon().isNull(), f"Missing icon on MainWindow.{btn_attr}"
 
         # Tools dropdown actions
-        for act_attr in ("act_profiles", "act_saves", "act_optimizer", "act_remaps", "act_cheats", "act_history"):
+        for act_attr in ("act_profiles", "act_saves", "act_backup", "act_optimizer", "act_remaps", "act_cheats", "act_history"):
             act = getattr(win, act_attr)
             assert not act.icon().isNull(), f"Missing icon on MainWindow.{act_attr}"
 

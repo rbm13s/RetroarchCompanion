@@ -1,6 +1,7 @@
 {
   "retroarch_dir": "",
   "language": "auto",
+  "ui_mode": "simple",
   "enabled_types": [
     "Named_Snaps",
     "Named_Titles"
