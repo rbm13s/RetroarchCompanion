@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 import logging
+import os
 from pathlib import Path
 import re
 from urllib.parse import unquote
@@ -67,7 +68,13 @@ from ..thumbnail_checker import (
     check_playlist_thumbnails_with_stats,
     compute_playlist_thumb_disk_stats,
 )
-from ..workers import DownloadWorker, IndexWorker, LocalPreviewWorker, MatchWorker
+from ..workers import (
+    CdnProbeWorker,
+    DownloadWorker,
+    IndexWorker,
+    LocalPreviewWorker,
+    MatchWorker,
+)
 from .backup_dialog import BackupDialog
 from .bios_dialog import BiosDialog
 from .cheat_dialog import CheatDialog
@@ -100,6 +107,11 @@ from .style import apply_app_style
 from .thumbnail_import_dialog import ThumbnailImportDialog
 
 logger = logging.getLogger(__name__)
+
+LIBRETRO_TORRENT_URL = (
+    "https://github.com/hunterk/libretro_builds/raw/refs/heads/master/"
+    "libretro-thumbnails.torrent.7z"
+)
 
 
 _CARD_DROP_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
@@ -273,6 +285,7 @@ class MainWindow(QMainWindow):
         apply_app_style(QApplication.instance())
         self.config = config or AppConfig.load()
         self.client = LibretroClient(github_token=self.config.github_token)
+        self.client.thumbnail_source = self.config.thumbnail_source
         self.ss_client = ScreenScraperClient(
             dev_id=self.config.screenscraper_dev_id,
             dev_password=self.config.screenscraper_dev_password,
@@ -296,6 +309,7 @@ class MainWindow(QMainWindow):
         self._index_worker: IndexWorker | None = None
         self._thumb_stats_worker: _ThumbDiskStatsWorker | None = None
         self._mtp_pull_worker: _MtpPullWorker | None = None
+        self._cdn_probe_worker: CdnProbeWorker | None = None
         self._thumb_stats_gen: int = 0
         self._thumb_disk_stats: dict[str, PlaylistThumbDiskStats] = {}
         self._match_worker: MatchWorker | None = None
@@ -322,6 +336,40 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self.reload_playlists()
         self._maybe_auto_pull_mtp()
+        self._start_startup_cdn_probe()
+
+    def _start_startup_cdn_probe(self) -> None:
+        """Probe thumbnails.libretro.com once in the background on app startup."""
+        if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+            return
+        source = (self.config.thumbnail_source or "auto").strip().lower()
+        if source == "offline":
+            return
+        worker = CdnProbeWorker(self.client, parent=self)
+        worker.probe_finished.connect(self._on_cdn_probe_finished)
+        worker.finished.connect(self._on_cdn_probe_worker_done)
+        self._cdn_probe_worker = worker
+        worker.start()
+
+    def _on_cdn_probe_finished(self, available: bool) -> None:
+        if available:
+            self._append_log(
+                "INFO",
+                tr("thumbnails.libretro.com доступен — используется основной CDN."),
+            )
+        else:
+            self._append_log(
+                "INFO",
+                tr(
+                    "thumbnails.libretro.com недоступен — используется зеркало web.archive.org "
+                    "(без лимитов; резерв GitHub ограничен 40 файлами без токена)."
+                ),
+            )
+
+    def _on_cdn_probe_worker_done(self) -> None:
+        if self._cdn_probe_worker is not None:
+            self._cdn_probe_worker.deleteLater()
+            self._cdn_probe_worker = None
 
     # ------------------------------------------------------------------
     # UI Construction
@@ -1980,6 +2028,123 @@ class MainWindow(QMainWindow):
         pl, game_idx, _ = sel
         self._start_download_worker([(pl, [game_idx])], [thumb_type], overwrite=True)
 
+    def _confirm_thumbnail_source_for_batch(self) -> bool:
+        """Check selected thumbnail source before starting a batch download."""
+        source = (self.config.thumbnail_source or "auto").strip().lower()
+        if source == "offline":
+            QMessageBox.information(
+                self,
+                tr("Только офлайн-паки"),
+                tr(
+                    "В настройках выбран режим «Только офлайн-паки». "
+                    "Используйте «Импорт из пака...» или измените источник эскизов в Настройках."
+                ),
+            )
+            return False
+
+        if source == "libretro" and self.client._cdn_available is False:
+            QMessageBox.warning(
+                self,
+                tr("Libretro CDN недоступен"),
+                tr(
+                    "Официальный сервер thumbnails.libretro.com сейчас недоступен.\n\n"
+                    "Выберите режим «Авто (Libretro CDN → Web Archive → GitHub)» или «Только офлайн-паки» в Настройках."
+                ),
+            )
+            return False
+
+        if source == "auto" and self.client._cdn_available is False:
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Warning)
+            box.setWindowTitle(tr("Используется резервный источник (fallback)"))
+            box.setTextFormat(Qt.TextFormat.RichText)
+            box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            box.setText(
+                tr(
+                    "Официальный сервер <b>thumbnails.libretro.com</b> сейчас недоступен.<br><br>"
+                    "Будет использоваться резервный источник (<b>fallback</b>): "
+                    "<b>web.archive.org</b> (при отсутствии файла — GitHub с лимитом 40 файлов без токена). "
+                    "<b>Это может быть медленно.</b><br><br>"
+                    "Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально "
+                    "через «Импорт из пака...»:<br>"
+                    '<a href="{url}">{url}</a><br><br>'
+                    "Продолжить онлайн-загрузку?",
+                    url=LIBRETRO_TORRENT_URL,
+                )
+            )
+            box.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            box.setDefaultButton(QMessageBox.StandardButton.Yes)
+            if box.exec() != QMessageBox.StandardButton.Yes:
+                return False
+            self._append_log(
+                "INFO",
+                tr(
+                    "thumbnails.libretro.com недоступен — загрузка идёт через зеркало web.archive.org "
+                    "(резерв: GitHub с лимитом 40 файлов без токена)."
+                ),
+            )
+        elif source == "wayback":
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setWindowTitle(tr("Используется резервный источник (fallback)"))
+            box.setTextFormat(Qt.TextFormat.RichText)
+            box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            box.setText(
+                tr(
+                    "Выбран резервный источник <b>web.archive.org</b> (Wayback Machine). "
+                    "<b>Загрузка может быть медленной.</b><br><br>"
+                    "Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально "
+                    "через «Импорт из пака...»:<br>"
+                    '<a href="{url}">{url}</a><br><br>'
+                    "Продолжить онлайн-загрузку?",
+                    url=LIBRETRO_TORRENT_URL,
+                )
+            )
+            box.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            box.setDefaultButton(QMessageBox.StandardButton.Yes)
+            if box.exec() != QMessageBox.StandardButton.Yes:
+                return False
+        elif source == "github":
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Warning)
+            box.setWindowTitle(tr("Используется резервный источник (fallback)"))
+            box.setTextFormat(Qt.TextFormat.RichText)
+            box.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            if self.config.github_token.strip():
+                msg = tr(
+                    "Выбран источник <b>GitHub</b> (не рекомендуется). "
+                    "GitHub Token указан: лимит 40 файлов снят, но действует пауза между запросами "
+                    "и остановка при HTTP 403/429.<br><br>"
+                    "Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально "
+                    "через «Импорт из пака...»:<br>"
+                    '<a href="{url}">{url}</a><br><br>'
+                    "Продолжить онлайн-загрузку?",
+                    url=LIBRETRO_TORRENT_URL,
+                )
+            else:
+                msg = tr(
+                    "Выбран источник <b>GitHub</b> (не рекомендуется). "
+                    "Без GitHub Token действуют ограничения: <b>до 40 файлов за запуск</b>, "
+                    "пауза между запросами.<br><br>"
+                    "Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально "
+                    "через «Импорт из пака...»:<br>"
+                    '<a href="{url}">{url}</a><br><br>'
+                    "Продолжить онлайн-загрузку?",
+                    url=LIBRETRO_TORRENT_URL,
+                )
+            box.setText(msg)
+            box.setStandardButtons(
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+            box.setDefaultButton(QMessageBox.StandardButton.Yes)
+            if box.exec() != QMessageBox.StandardButton.Yes:
+                return False
+        return True
+
     def _download_missing_current_playlist(self) -> None:
         pl = self._current_playlist()
         if not pl:
@@ -2001,6 +2166,8 @@ class MainWindow(QMainWindow):
                 tr("Всё готово"),
                 tr("В плейлисте '{name}' уже есть все выбранные эскизы.", name=pl.name),
             )
+            return
+        if not self._confirm_thumbnail_source_for_batch():
             return
         self._start_download_worker([(pl, indices)], enabled, overwrite=False)
 
@@ -2028,6 +2195,8 @@ class MainWindow(QMainWindow):
                 tr("Всё готово"),
                 tr("Во всех плейлистах уже присутствуют все выбранные эскизы."),
             )
+            return
+        if not self._confirm_thumbnail_source_for_batch():
             return
         self._start_download_worker(tasks, enabled, overwrite=False)
 
@@ -2200,6 +2369,31 @@ class MainWindow(QMainWindow):
         elif summary.aborted:
             msg = tr("Операция прервана из-за ошибки. ") + msg
         self._append_log("ERROR" if summary.aborted else "INFO", msg)
+
+        if summary.batch_limit_reached > 0:
+            if self.config.thumbnail_source == "github":
+                limit_msg = tr(
+                    "Скачана небольшая пачка с GitHub (до {limit} файлов), так как выбран источник «Только GitHub» и не указан GitHub Token.\n\n"
+                    "Чтобы скачать остальные эскизы, запустите загрузку ещё раз, укажите GitHub Token в Настройках или воспользуйтесь «Импорт из пака...».",
+                    limit=summary.batch_limit_reached,
+                )
+            else:
+                limit_msg = tr(
+                    "Скачана небольшая пачка с GitHub (до {limit} файлов), так как Libretro CDN и Web Archive не отдали эти эскизы, а GitHub Token не указан.\n\n"
+                    "Чтобы скачать остальные эскизы, запустите загрузку ещё раз, укажите GitHub Token в Настройках или воспользуйтесь «Импорт из пака...».",
+                    limit=summary.batch_limit_reached,
+                )
+            QMessageBox.information(
+                self,
+                tr("Загрузка через GitHub ограничена"),
+                limit_msg,
+            )
+        elif summary.rate_limited:
+            QMessageBox.warning(
+                self,
+                tr("Загрузка через GitHub ограничена"),
+                tr("GitHub ограничил загрузку; пакет остановлен."),
+            )
 
         if summary.fs_corruption_error:
             drive = Path(self.config.retroarch_dir).drive or "X:"
@@ -2894,12 +3088,14 @@ class MainWindow(QMainWindow):
         stop_worker_safely(self._index_worker, 1500)
         stop_worker_safely(self._thumb_stats_worker, 1500)
         stop_worker_safely(self._mtp_pull_worker, 1500)
+        stop_worker_safely(self._cdn_probe_worker, 1500)
         self._match_worker = None
         self._preview_worker = None
         self._download_worker = None
         self._index_worker = None
         self._thumb_stats_worker = None
         self._mtp_pull_worker = None
+        self._cdn_probe_worker = None
         for client in (
             getattr(self, "client", None),
             getattr(self, "ss_client", None),

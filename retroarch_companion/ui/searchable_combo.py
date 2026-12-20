@@ -164,13 +164,21 @@ class SearchableComboBox(QComboBox):
         popup_w = min(popup_w, max(160, avail.width() - 24))
 
         row_h = max(26, fm.height() + 10)
+        if self._proxy.rowCount() > 0:
+            actual_row_h = self._list_view.sizeHintForRow(0)
+            if actual_row_h > 0:
+                row_h = actual_row_h
         visible_rows = min(max(self.maxVisibleItems(), self._MIN_POPUP_ROWS), max(1, self.count()))
         search_h = max(28, self._search_edit.sizeHint().height())
+        margins = self._popup.layout().contentsMargins() if self._popup.layout() else None
+        margin_v = (margins.top() + margins.bottom()) if margins else 12
+        spacing_v = self._popup.layout().spacing() if self._popup.layout() else 6
+        frame_v = self._popup.frameWidth() * 2 + self._list_view.frameWidth() * 2 + 4
         popup_h = min(
             self._MAX_POPUP_HEIGHT,
-            max(120, visible_rows * row_h + search_h + 18),
+            max(80, visible_rows * row_h + search_h + margin_v + spacing_v + frame_v),
         )
-        popup_h = min(popup_h, max(120, int(avail.height() * 0.65)))
+        popup_h = min(popup_h, max(80, int(avail.height() * 0.65)))
 
         pos_below = self.mapToGlobal(QPoint(0, self.height()))
         pos_above = self.mapToGlobal(QPoint(0, 0))
@@ -188,7 +196,10 @@ class SearchableComboBox(QComboBox):
         cur_proxy = self._proxy.mapFromSource(cur_src) if cur_src.isValid() else QModelIndex()
         if cur_proxy.isValid():
             self._list_view.setCurrentIndex(cur_proxy)
-            self._list_view.scrollTo(cur_proxy, QAbstractItemView.ScrollHint.PositionAtCenter)
+            if self.count() > visible_rows:
+                self._list_view.scrollTo(cur_proxy, QAbstractItemView.ScrollHint.PositionAtCenter)
+            else:
+                self._list_view.scrollToTop()
         else:
             self._highlight_first_enabled()
 

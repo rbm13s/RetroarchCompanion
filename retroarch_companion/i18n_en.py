@@ -3,6 +3,101 @@
 from __future__ import annotations
 
 EXTRA_RU_TO_EN: dict[str, str] = {
+    "Источник эскизов:": "Thumbnail source:",
+    "Авто (Libretro CDN → Web Archive → GitHub)": "Auto (Libretro CDN → Web Archive → GitHub)",
+    "Только Libretro CDN ({status})": "Libretro CDN only ({status})",
+    "online": "online",
+    "offline": "offline",
+    "не проверен": "unchecked",
+    "Только Web Archive (может быть медленно)": "Web Archive only (may be slow)",
+    "Только GitHub (не рекомендуется)": "GitHub only (not recommended)",
+    "Только офлайн-паки": "Offline packs only",
+    "Выбран источник <b>GitHub</b> (не рекомендуется). Без GitHub Token действуют ограничения: <b>до 40 файлов за запуск</b>, пауза между запросами.<br><br>Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально через «Импорт из пака...»:<br><a href=\"{url}\">{url}</a><br><br>Продолжить онлайн-загрузку?": (
+        "<b>GitHub</b> source is selected (not recommended). Without a GitHub Token, limits apply: "
+        "<b>up to 40 files per run</b> with pacing between requests.<br><br>"
+        "For large collections, we recommend downloading the torrent and importing thumbnails locally "
+        "via 'Import from pack...':<br>"
+        '<a href="{url}">{url}</a><br><br>'
+        "Continue online download?"
+    ),
+    "Выбран источник <b>GitHub</b> (не рекомендуется). GitHub Token указан: лимит 40 файлов снят, но действует пауза между запросами и остановка при HTTP 403/429.<br><br>Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально через «Импорт из пака...»:<br><a href=\"{url}\">{url}</a><br><br>Продолжить онлайн-загрузку?": (
+        "<b>GitHub</b> source is selected (not recommended). GitHub Token is set: the 40-file cap is disabled, "
+        "but request pacing and HTTP 403/429 stop protection remain active.<br><br>"
+        "For large collections, we recommend downloading the torrent and importing thumbnails locally "
+        "via 'Import from pack...':<br>"
+        '<a href="{url}">{url}</a><br><br>'
+        "Continue online download?"
+    ),
+    "thumbnails.libretro.com доступен — используется основной CDN.": (
+        "thumbnails.libretro.com is available — using the primary CDN."
+    ),
+    "thumbnails.libretro.com недоступен — используется зеркало web.archive.org (без лимитов; резерв GitHub ограничен 40 файлами без токена).": (
+        "thumbnails.libretro.com is unavailable — using the web.archive.org mirror "
+        "(unlimited; GitHub fallback is capped at 40 files without a token)."
+    ),
+    "thumbnails.libretro.com недоступен — загрузка идёт через зеркало web.archive.org (резерв: GitHub с лимитом 40 файлов без токена).": (
+        "thumbnails.libretro.com is unavailable — downloading via the web.archive.org mirror "
+        "(fallback: GitHub capped at 40 files without a token)."
+    ),
+    "[{playlist}] Скачано ({count}) [{source}]: '{label}' — {note}": (
+        "[{playlist}] Downloaded ({count}) [{source}]: '{label}' — {note}"
+    ),
+    "Используется резервный источник (fallback)": "Using fallback source",
+    "Официальный сервер <b>thumbnails.libretro.com</b> сейчас недоступен.<br><br>Будет использоваться резервный источник (<b>fallback</b>): <b>web.archive.org</b> (при отсутствии файла — GitHub с лимитом 40 файлов без токена). <b>Это может быть медленно.</b><br><br>Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально через «Импорт из пака...»:<br><a href=\"{url}\">{url}</a><br><br>Продолжить онлайн-загрузку?": (
+        "The official <b>thumbnails.libretro.com</b> server is currently unavailable.<br><br>"
+        "A <b>fallback</b> source will be used: <b>web.archive.org</b> "
+        "(if missing — GitHub, capped at 40 files without a token). "
+        "<b>This may be slow.</b><br><br>"
+        "For large collections, we recommend downloading the torrent and importing thumbnails locally "
+        "via 'Import from pack...':<br>"
+        '<a href="{url}">{url}</a><br><br>'
+        "Continue online download?"
+    ),
+    "Выбран резервный источник <b>web.archive.org</b> (Wayback Machine). <b>Загрузка может быть медленной.</b><br><br>Для больших коллекций рекомендуем скачать торрент и импортировать эскизы локально через «Импорт из пака...»:<br><a href=\"{url}\">{url}</a><br><br>Продолжить онлайн-загрузку?": (
+        "Fallback source <b>web.archive.org</b> (Wayback Machine) is selected. "
+        "<b>Downloads may be slow.</b><br><br>"
+        "For large collections, we recommend downloading the torrent and importing thumbnails locally "
+        "via 'Import from pack...':<br>"
+        '<a href="{url}">{url}</a><br><br>'
+        "Continue online download?"
+    ),
+    "GitHub ограничил загрузку; пакет остановлен.": "GitHub throttled the download; the batch was stopped.",
+    "GitHub ограничил загрузку (HTTP {code}); Retry-After: {retry}": (
+        "GitHub throttled the download (HTTP {code}); Retry-After: {retry}"
+    ),
+    "не указан": "not specified",
+    "Загрузка через GitHub ограничена": "GitHub download limit",
+    "Libretro CDN недоступен": "Libretro CDN unavailable",
+    "Официальный сервер thumbnails.libretro.com сейчас недоступен.\n\nВыберите режим «Авто (Libretro CDN → Web Archive → GitHub)» или «Только офлайн-паки» в Настройках.": (
+        "The official thumbnails.libretro.com server is currently unavailable.\n\n"
+        "Switch to 'Auto (Libretro CDN → Web Archive → GitHub)' or 'Offline packs only' in Settings."
+    ),
+    "Загрузка через GitHub": "Downloading via GitHub",
+    "Официальный сервер thumbnails.libretro.com сейчас недоступен.\n\nСкачивание будет выполняться с резервного источника GitHub с ограничениями:\n• не более 40 файлов за один запуск;\n• 1 поток с паузой между запросами.\n\nДля снятия ограничений укажите GitHub Token в Настройках или воспользуйтесь «Импорт из пака...».\n\nПродолжить скачивание?": (
+        "The official thumbnails.libretro.com server is currently unavailable.\n\n"
+        "Downloads will fall back to GitHub with limits enabled:\n"
+        "• up to 40 files per run;\n"
+        "• 1 thread with pacing between requests.\n\n"
+        "To remove this limit, add a GitHub Token in Settings or use 'Import from pack...'.\n\n"
+        "Continue downloading?"
+    ),
+    "Включён режим «Только офлайн-паки». Используйте «Импорт из пака...» или измените источник эскизов в Настройках.": (
+        "Offline packs only mode is enabled. Use 'Import from pack...' or change the thumbnail source in Settings."
+    ),
+    "В настройках выбран режим «Только офлайн-паки». Используйте «Импорт из пака...» или измените источник эскизов в Настройках.": (
+        "Offline packs only mode is selected in Settings. Use 'Import from pack...' or change the thumbnail source in Settings."
+    ),
+    "Без GitHub Token за один запуск скачивается не более {limit} файлов с GitHub; остальные пропущены.": (
+        "Without a GitHub Token, up to {limit} files are downloaded from GitHub per run; the rest were skipped."
+    ),
+    "Скачана небольшая пачка с GitHub (до {limit} файлов), так как Libretro CDN и Web Archive не отдали эти эскизы, а GitHub Token не указан.\n\nЧтобы скачать остальные эскизы, запустите загрузку ещё раз, укажите GitHub Token в Настройках или воспользуйтесь «Импорт из пака...».": (
+        "Downloaded a small batch from GitHub (up to {limit} files) because Libretro CDN and Web Archive did not have these thumbnails and no GitHub Token is set.\n\n"
+        "To download the remaining thumbnails, run the download again, add a GitHub Token in Settings, or use 'Import from pack...'."
+    ),
+    "Скачана небольшая пачка с GitHub (до {limit} файлов), так как выбран источник «Только GitHub» и не указан GitHub Token.\n\nЧтобы скачать остальные эскизы, запустите загрузку ещё раз, укажите GitHub Token в Настройках или воспользуйтесь «Импорт из пака...».": (
+        "Downloaded a small batch from GitHub (up to {limit} files) because 'GitHub only' is selected and no GitHub Token is set.\n\n"
+        "To download the remaining thumbnails, run the download again, add a GitHub Token in Settings, or use 'Import from pack...'."
+    ),
     "Редактор конфигурации RetroArch...": "RetroArch configuration editor...",
     "Редактор конфигурации RetroArch": "RetroArch configuration editor",
     "Версия: {version} (источник: {source})": "Version: {version} (source: {source})",

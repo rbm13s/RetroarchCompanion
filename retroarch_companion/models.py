@@ -141,6 +141,8 @@ class DownloadSummary:
     games_not_found: int = 0
     cancelled: bool = False
     aborted: bool = False
+    batch_limit_reached: int = 0
+    rate_limited: bool = False
     fs_corruption_error: str = ""
     errors: list[str] = field(default_factory=list)
     not_found_entries: list[MissingReportEntry] = field(default_factory=list)

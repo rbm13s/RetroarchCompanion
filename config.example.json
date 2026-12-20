@@ -15,6 +15,7 @@
   "repo_overrides": {},
   "manual_matches": {},
   "download_workers": 4,
+  "thumbnail_source": "auto",
   "legacy_arcade_config_names": false,
   "show_screenshot_in_overlay": true,
   "show_shader_in_overlay": false,

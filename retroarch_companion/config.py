@@ -25,6 +25,7 @@ DEFAULT_CACHE_DIR = PROJECT_ROOT / "cache"
 DEFAULT_REPO_OVERRIDES: dict[str, str] = {}
 
 VALID_LANGUAGE_SETTINGS = ("auto", *SUPPORTED_LANGUAGES)
+VALID_THUMBNAIL_SOURCES = ("auto", "libretro", "wayback", "github", "offline")
 
 
 def encode_manual_match(
@@ -111,6 +112,7 @@ class AppConfig:
     )
     manual_matches: dict[str, dict[str, str]] = field(default_factory=dict)
     download_workers: int = 4
+    thumbnail_source: str = "auto"
     legacy_arcade_config_names: bool = False
     show_screenshot_in_overlay: bool = True
     show_shader_in_overlay: bool = False
@@ -196,6 +198,9 @@ class AppConfig:
 
         threshold = _safe_float(data.get("fuzzy_threshold"), 0.85, 0.50, 1.00)
         workers = _safe_int(data.get("download_workers"), 4, 1, 8)
+        thumbnail_source = _safe_str(data.get("thumbnail_source"), "auto").strip().lower()
+        if thumbnail_source not in VALID_THUMBNAIL_SOURCES:
+            thumbnail_source = "auto"
         raw_legacy = data.get("legacy_arcade_config_names", False)
         legacy_arcade_config_names = raw_legacy if isinstance(raw_legacy, bool) else False
         raw_show_shot = data.get("show_screenshot_in_overlay", True)
@@ -264,6 +269,7 @@ class AppConfig:
             repo_overrides=overrides,
             manual_matches=manual,
             download_workers=workers,
+            thumbnail_source=thumbnail_source,
             legacy_arcade_config_names=legacy_arcade_config_names,
             show_screenshot_in_overlay=show_screenshot_in_overlay,
             show_shader_in_overlay=show_shader_in_overlay,

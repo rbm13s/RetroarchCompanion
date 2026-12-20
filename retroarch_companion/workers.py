@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -13,6 +14,7 @@ from PyQt6.QtGui import QImage
 from .config import AppConfig, PROJECT_ROOT, parse_manual_match
 from .i18n import tr
 from .libretro_client import (
+    BatchLimitError,
     LibretroClient,
     LibretroError,
     RateLimitError,
@@ -30,6 +32,32 @@ from .operation_history import OperationHistory
 from .thumbnail_checker import check_single_game
 
 logger = logging.getLogger(__name__)
+
+MAX_UNAUTHENTICATED_GITHUB_FILES = 40
+
+_SOURCE_DISPLAY_LABELS: dict[str, str] = {
+    "libretro_cdn": "Libretro CDN",
+    "web_archive": "Web Archive",
+    "github": "GitHub",
+}
+
+
+class CdnProbeWorker(QThread):
+    """One-shot background probe checking whether thumbnails.libretro.com is usable."""
+
+    probe_finished = pyqtSignal(bool)
+
+    def __init__(self, client: LibretroClient, parent=None) -> None:
+        super().__init__(parent)
+        self.client = client
+
+    def run(self) -> None:
+        available = False
+        try:
+            available = self.client.libretro_cdn_available(force_refresh=True)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("CDN startup probe failed: %s", exc)
+        self.probe_finished.emit(available)
 
 
 class IndexWorker(QThread):
@@ -117,6 +145,7 @@ class DownloadWorker(QThread):
         self.explicit_repo_name = explicit_repo_name
         self._existing_matchers = dict(existing_matchers) if existing_matchers else {}
         self._cancelled = False
+        self._cancel_reason = ""
 
     def cancel(self) -> None:
         """Request graceful cancellation."""
@@ -146,6 +175,27 @@ class DownloadWorker(QThread):
 
         if total_games == 0:
             return
+
+        source_mode = (getattr(self.client, "thumbnail_source", "auto") or "auto").strip().lower()
+        if source_mode == "offline":
+            msg = tr(
+                "Включён режим «Только офлайн-паки». Используйте «Импорт из пака...» "
+                "или измените источник эскизов в Настройках."
+            )
+            summary.errors.append(msg)
+            self.log_message.emit("INFO", msg)
+            return
+
+        runtime_gh_lock = threading.Lock()
+        runtime_gh_used = [0]
+
+        def _consume_github_budget() -> None:
+            if self.config.github_token:
+                return
+            with runtime_gh_lock:
+                if runtime_gh_used[0] >= MAX_UNAUTHENTICATED_GITHUB_FILES:
+                    raise BatchLimitError("Unauthenticated GitHub batch limit reached")
+                runtime_gh_used[0] += 1
 
         for playlist, indices in self.tasks:
             if self._cancelled:
@@ -489,13 +539,15 @@ class DownloadWorker(QThread):
             # Execute file downloads concurrently (avoid mutating ThumbStatus across threads)
             def _download_one(
                 job: tuple[int, GameEntry, object, str, str | None, list[str], str],
-            ) -> tuple[int, GameEntry, object, str, list[str], list[str], list[str]]:
+            ) -> tuple[int, GameEntry, object, str, list[str], list[str], list[str], bool, list[str]]:
                 g_idx, g, status_obj, job_repo, remote_stem, t_list, note = job
                 downloaded_types: list[str] = []
+                used_sources: list[str] = []
                 failed_404: list[str] = []
                 errs: list[str] = []
+                hit_rate_limit = False
                 if not remote_stem or not job_repo or self._cancelled:
-                    return g_idx, g, status_obj, note, downloaded_types, failed_404, errs
+                    return g_idx, g, status_obj, note, downloaded_types, failed_404, errs, hit_rate_limit, used_sources
                 job_idx_obj = index_cache.get(job_repo)
                 job_branch = job_idx_obj.branch if job_idx_obj else "HEAD"
                 for t_type in t_list:
@@ -504,18 +556,51 @@ class DownloadWorker(QThread):
                     dest: Path = status_obj.path_for(t_type)  # type: ignore[attr-defined]
                     try:
                         ok = self.client.download_thumbnail(
+                            job_repo,
+                            t_type,
+                            remote_stem,
+                            dest,
+                            branch=job_branch,
+                            on_github_request=_consume_github_budget,
+                        )
+                        if ok:
+                            downloaded_types.append(t_type)
+                            raw_src = str(getattr(self.client, "last_download_source", "") or "")
+                            if raw_src:
+                                lbl = _SOURCE_DISPLAY_LABELS.get(raw_src, raw_src)
+                                if lbl not in used_sources:
+                                    used_sources.append(lbl)
+                        else:
+                            failed_404.append(t_type)
+                    except BatchLimitError:
+                        summary.batch_limit_reached = MAX_UNAUTHENTICATED_GITHUB_FILES
+                        self._cancelled = True
+                        break
+                    except TypeError:
+                        # Compatibility with tests/mocks that omit on_github_request
+                        ok = self.client.download_thumbnail(
                             job_repo, t_type, remote_stem, dest, branch=job_branch
                         )
                         if ok:
                             downloaded_types.append(t_type)
+                            raw_src = str(getattr(self.client, "last_download_source", "") or "")
+                            if raw_src:
+                                lbl = _SOURCE_DISPLAY_LABELS.get(raw_src, raw_src)
+                                if lbl not in used_sources:
+                                    used_sources.append(lbl)
                         else:
                             failed_404.append(t_type)
+                    except RateLimitError as exc:
+                        hit_rate_limit = True
+                        self._cancelled = True
+                        errs.append(f"{g.label} [{t_type}]: {exc}")
+                        break
                     except Exception as exc:
                         if is_filesystem_corruption_error(exc):
                             self._cancelled = True
                             raise
                         errs.append(f"{g.label} [{t_type}]: {exc}")
-                return g_idx, g, status_obj, note, downloaded_types, failed_404, errs
+                return g_idx, g, status_obj, note, downloaded_types, failed_404, errs, hit_rate_limit, used_sources
 
             if download_jobs:
                 cache_root = Path(getattr(self.client, "cache_dir", PROJECT_ROOT / "cache"))
@@ -525,13 +610,18 @@ class DownloadWorker(QThread):
                     for job in download_jobs for thumb_type in job[5]
                 ]
                 with history.capture(tr("Загрузка эскизов"), targets):
-                    pool = ThreadPoolExecutor(max_workers=self.config.download_workers)
+                    workers = self.config.download_workers
+                    pool = ThreadPoolExecutor(max_workers=workers)
                     try:
                         futures = [pool.submit(_download_one, job) for job in download_jobs]
                         for fut in as_completed(futures):
                             if fut.cancelled():
                                 continue
-                            g_idx, g, status_obj, note, dl_types, failed_404, errs = fut.result()
+                            g_idx, g, status_obj, note, dl_types, failed_404, errs, hit_rate_limit, used_sources = fut.result()
+                            if hit_rate_limit:
+                                summary.rate_limited = True
+                                self._cancelled = True
+                                self._cancel_reason = tr("GitHub ограничил загрузку; пакет остановлен.")
                             for t_type in dl_types:
                                 status_obj.set_has(t_type, True)  # type: ignore[attr-defined]
                             dl_count = len(dl_types)
@@ -542,12 +632,14 @@ class DownloadWorker(QThread):
                             summary.errors.extend(errs)
                             if dl_count > 0:
                                 self.game_updated.emit(playlist.name, g_idx)
+                                src_label = ", ".join(used_sources) if used_sources else "—"
                                 self.log_message.emit(
                                     "INFO",
                                     tr(
-                                        "[{playlist}] Скачано ({count}): '{label}' — {note}",
+                                        "[{playlist}] Скачано ({count}) [{source}]: '{label}' — {note}",
                                         playlist=playlist.name,
                                         count=dl_count,
+                                        source=src_label,
                                         label=g.label,
                                         note=note,
                                     ),
@@ -578,12 +670,20 @@ class DownloadWorker(QThread):
                             processed += 1
                             self.progress.emit(processed, total_games, g.label)
                             if self._cancelled:
-                                summary.cancelled = True
                                 for f in futures:
                                     f.cancel()
+                                if self._cancel_reason:
+                                    summary.errors.append(self._cancel_reason)
+                                    break
+                                if summary.batch_limit_reached > 0:
+                                    # Keep draining already-running futures so summary counts match disk.
+                                    continue
+                                summary.cancelled = True
                                 break
                     finally:
                         pool.shutdown(wait=True, cancel_futures=True)
+                if summary.batch_limit_reached > 0:
+                    break
 
 
 class MatchWorker(QThread):

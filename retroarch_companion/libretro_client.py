@@ -40,6 +40,10 @@ class RateLimitError(LibretroError):
     """Raised when GitHub API rate limit is exceeded."""
 
 
+class BatchLimitError(LibretroError):
+    """Raised when the unauthenticated GitHub fallback batch limit is reached."""
+
+
 class RepoNotFoundError(LibretroError):
     """Raised when a repository does not exist on libretro-thumbnails."""
 
@@ -178,8 +182,18 @@ class LibretroClient:
     ) -> None:
         self.cache_dir = cache_dir
         self.repos_cache_dir = cache_dir / "repos"
+        self.wayback_cache_dir = cache_dir / "wayback"
         self.org_cache_file = cache_dir / "org_repos.json"
         self.timeout = timeout
+        self.thumbnail_source = "auto"
+        self._cdn_available: bool | None = None
+        self._cdn_checked_at = 0.0
+        self._raw_lock = threading.Lock()
+        self._last_raw_request = 0.0
+        self._negative_cache: dict[tuple[str, str, str, str], float] = {}
+        self._wayback_mem: dict[tuple[str, str], dict[str, tuple[str, str]]] = {}
+        self._wayback_failed: set[tuple[str, str]] = set()
+        self._source_local = threading.local()
         self._lock = threading.RLock()
         self._mem_indices: dict[str, RepoIndex] = {}
         self._org_repos_mem: list[str] | None = None
@@ -191,6 +205,11 @@ class LibretroClient:
 
         self.session = self._make_session("")
         self.update_token(github_token)
+
+    @property
+    def last_download_source(self) -> str:
+        """Return source used by the last download on this thread ('libretro_cdn', 'web_archive', 'github', or '')."""
+        return getattr(self._source_local, "value", "")
 
     def _make_session(self, token: str) -> requests.Session:
         sess = requests.Session()
@@ -648,20 +667,331 @@ class LibretroClient:
         remote_stem: str,
         dest_path: Path,
         branch: str = "master",
+        *,
+        on_github_request=None,
     ) -> bool:
-        """Download a PNG thumbnail from raw.githubusercontent.com to dest_path atomically."""
-        content = self._fetch_raw_png(
+        """Download a PNG thumbnail from CDN (or GitHub fallback) to dest_path atomically."""
+        content = self._fetch_source_png(
             repo_name,
             thumb_type,
             remote_stem,
             branch=branch,
             stream=True,
             raise_on_invalid=True,
+            on_github_request=on_github_request,
         )
         if content is None:
             return False
         write_bytes_atomic(dest_path, content)
         return True
+
+    @staticmethod
+    def _is_usable_cdn_root_response(response) -> bool:
+        """Return False if thumbnails.libretro.com returns an empty directory listing."""
+        if not (200 <= response.status_code < 400):
+            return False
+        text = getattr(response, "text", "") or ""
+        if "index of /" in text.lower():
+            # An empty Apache directory index has no actual system folder links.
+            hrefs = re.findall(r'href="([^"]+)"', text, flags=re.IGNORECASE)
+            real_dirs = [
+                h for h in hrefs
+                if not h.startswith("?")
+                and not h.startswith("/")
+                and h not in ("./", "../")
+                and h.endswith("/")
+            ]
+            return len(real_dirs) > 0
+        return True
+
+    def _libretro_cdn_available(self, *, force_refresh: bool = False) -> bool:
+        with self._lock:
+            if not force_refresh and self._cdn_available is not None:
+                return self._cdn_available
+        try:
+            sess = self._get_session()
+            with sess.get(
+                "https://thumbnails.libretro.com/",
+                timeout=3,
+                headers={"Authorization": None},
+            ) as response:
+                available = self._is_usable_cdn_root_response(response)
+        except requests.RequestException:
+            available = False
+        with self._lock:
+            self._cdn_available = available
+            self._cdn_checked_at = time.monotonic()
+        return available
+
+    def libretro_cdn_available(self, *, force_refresh: bool = False) -> bool:
+        """Return session-cached (or freshly probed) availability of the official CDN."""
+        return self._libretro_cdn_available(force_refresh=force_refresh)
+
+    def _wayback_cache_path(self, repo_name: str, thumb_type: str) -> Path:
+        safe_repo = _SAFE_CACHE_NAME_RE.sub("_", repo_name)
+        safe_type = _SAFE_CACHE_NAME_RE.sub("_", thumb_type)
+        return self.wayback_cache_dir / f"{safe_repo}__{safe_type}.json"
+
+    @staticmethod
+    def _parse_wayback_cdx_rows(rows: list) -> dict[str, tuple[str, str]]:
+        """Parse CDX JSON rows into {decoded_stem: (timestamp, original_url)}."""
+        mapping: dict[str, tuple[str, str]] = {}
+        for row in rows[1:]:
+            if not isinstance(row, (list, tuple)) or len(row) < 2:
+                continue
+            orig_url = str(row[0] or "").strip()
+            ts = str(row[1] or "").strip()
+            if not orig_url or not ts:
+                continue
+            path_part = urllib.parse.urlsplit(orig_url).path
+            fname = urllib.parse.unquote(posixpath.basename(path_part))
+            if not fname.lower().endswith(".png"):
+                continue
+            stem = fname[:-4]
+            if not stem:
+                continue
+            prev = mapping.get(stem)
+            if prev is None or ts > prev[0]:
+                mapping[stem] = (ts, orig_url)
+        return mapping
+
+    def _get_wayback_folder_index(
+        self, repo_name: str, thumb_type: str
+    ) -> dict[str, tuple[str, str]] | None:
+        """Load cached or remote Wayback CDX index for (repo_name, thumb_type)."""
+        key = (repo_name, thumb_type)
+        with self._lock:
+            if key in self._wayback_mem:
+                return self._wayback_mem[key]
+            if key in self._wayback_failed:
+                return None
+
+        cache_file = self._wayback_cache_path(repo_name, thumb_type)
+        ttl_seconds = 14 * 86400
+        if cache_file.is_file():
+            try:
+                payload = json.loads(cache_file.read_text(encoding="utf-8"))
+                fetched_at = float(payload.get("fetched_at", 0.0))
+                raw_entries = payload.get("entries", {})
+                if (
+                    isinstance(raw_entries, dict)
+                    and (time.time() - fetched_at) < ttl_seconds
+                ):
+                    loaded: dict[str, tuple[str, str]] = {
+                        str(k): (str(v[0]), str(v[1]))
+                        for k, v in raw_entries.items()
+                        if isinstance(v, (list, tuple)) and len(v) >= 2
+                    }
+                    with self._lock:
+                        self._wayback_mem[key] = loaded
+                    return loaded
+            except (OSError, ValueError, TypeError):
+                pass
+
+        cdn_system = repo_name.replace("_", " ")
+        params = {
+            "url": f"thumbnails.libretro.com/{cdn_system}/{thumb_type}/*",
+            "output": "json",
+            "fl": "original,timestamp",
+            "collapse": "urlkey",
+            "filter": ["statuscode:200", "mimetype:image/png"],
+            "limit": 10000,
+        }
+        try:
+            sess = self._get_session()
+            with sess.get(
+                "https://web.archive.org/cdx/search/cdx",
+                params=params,
+                timeout=20,
+                headers={"Authorization": None},
+            ) as resp:
+                if resp.status_code != 200:
+                    raise requests.RequestException(f"CDX HTTP {resp.status_code}")
+                rows = resp.json()
+        except (requests.RequestException, ValueError) as exc:
+            logger.debug("Wayback CDX failed for %s/%s: %s", repo_name, thumb_type, exc)
+            with self._lock:
+                self._wayback_failed.add(key)
+            return None
+
+        if not isinstance(rows, list):
+            with self._lock:
+                self._wayback_failed.add(key)
+            return None
+
+        mapping = self._parse_wayback_cdx_rows(rows)
+        try:
+            self.wayback_cache_dir.mkdir(parents=True, exist_ok=True)
+            write_bytes_atomic(
+                cache_file,
+                json.dumps(
+                    {"fetched_at": time.time(), "entries": mapping},
+                    ensure_ascii=False,
+                ).encode("utf-8"),
+            )
+        except OSError:
+            pass
+
+        with self._lock:
+            self._wayback_mem[key] = mapping
+        return mapping
+
+    def _fetch_wayback_png(
+        self, repo_name: str, thumb_type: str, remote_stem: str
+    ) -> bytes | None:
+        """Fetch raw PNG bytes from the Wayback Machine mirror of thumbnails.libretro.com."""
+        entry: tuple[str, str] | None = None
+        cdx_map = self._get_wayback_folder_index(repo_name, thumb_type)
+        if cdx_map is not None:
+            entry = cdx_map.get(remote_stem)
+            if entry is None:
+                stem_cf = remote_stem.casefold()
+                for k, v in cdx_map.items():
+                    if k.casefold() == stem_cf:
+                        entry = v
+                        break
+
+        if entry is None and cdx_map is None:
+            # Fallback to single-URL Availability API if CDX index was unreachable
+            cdn_system = repo_name.replace("_", " ")
+            target = f"thumbnails.libretro.com/{cdn_system}/{thumb_type}/{remote_stem}.png"
+            try:
+                sess = self._get_session()
+                with sess.get(
+                    "https://archive.org/wayback/available",
+                    params={"url": target},
+                    timeout=10,
+                    headers={"Authorization": None},
+                ) as resp:
+                    if resp.status_code == 200:
+                        closest = (
+                            resp.json()
+                            .get("archived_snapshots", {})
+                            .get("closest", {})
+                        )
+                        if closest.get("available") and closest.get("timestamp"):
+                            ts = str(closest["timestamp"])
+                            snap_url = str(closest.get("url") or "")
+                            # Extract original URL from archived snapshot URL
+                            m_orig = re.search(r"/web/\d+(?:[a-z_]+)?/(https?://.+)$", snap_url)
+                            orig = (
+                                m_orig.group(1)
+                                if m_orig
+                                else f"https://{urllib.parse.quote(target, safe='/-_().')}"
+                            )
+                            entry = (ts, orig)
+            except (requests.RequestException, ValueError):
+                return None
+
+        if entry is None:
+            return None
+
+        ts, orig_url = entry
+        dl_url = f"https://web.archive.org/web/{ts}id_/{orig_url}"
+        try:
+            sess = self._get_session()
+            with sess.get(
+                dl_url,
+                timeout=25,
+                headers={"Authorization": None, "Accept": "*/*"},
+            ) as response:
+                if response.status_code == 200 and response.content.startswith(PNG_MAGIC):
+                    return response.content
+        except requests.RequestException:
+            return None
+        return None
+
+    def _fetch_source_png(
+        self,
+        repo_name: str,
+        thumb_type: str,
+        remote_stem: str,
+        branch: str = "master",
+        *,
+        stream: bool = False,
+        raise_on_invalid: bool = True,
+        on_github_request=None,
+    ) -> bytes | None:
+        source = (self.thumbnail_source or "auto").strip().lower()
+        self._source_local.value = ""
+        if source == "offline":
+            return None
+
+        # 1. Official thumbnails.libretro.com CDN (no rate/batch limits)
+        if source in {"auto", "libretro"} and self._libretro_cdn_available():
+            cdn_system = repo_name.replace("_", " ")
+            rel = urllib.parse.quote(f"{cdn_system}/{thumb_type}/{remote_stem}.png", safe="/-_().")
+            try:
+                sess = self._get_session()
+                with sess.get(
+                    f"https://thumbnails.libretro.com/{rel}",
+                    timeout=5,
+                    headers={"Authorization": None, "Accept": "*/*"},
+                ) as response:
+                    if response.status_code == 200 and response.content.startswith(PNG_MAGIC):
+                        self._source_local.value = "libretro_cdn"
+                        return response.content
+                    if source == "libretro":
+                        return None
+            except requests.RequestException:
+                if source == "libretro":
+                    return None
+        if source == "libretro":
+            return None
+
+        # 2. Wayback Machine mirror of thumbnails.libretro.com (no rate/batch limits)
+        if source in {"auto", "wayback"}:
+            wb_bytes = self._fetch_wayback_png(repo_name, thumb_type, remote_stem)
+            if wb_bytes is not None:
+                self._source_local.value = "web_archive"
+                return wb_bytes
+            if source == "wayback":
+                return None
+
+        # 3. GitHub raw fallback (or explicit github-only mode; rate-limited & batch-capped when no token)
+        if source not in {"auto", "github"}:
+            return None
+        key = (repo_name, thumb_type, remote_stem, branch)
+        with self._lock:
+            if self._negative_cache.get(key, 0) > time.time():
+                return None
+        if on_github_request is not None:
+            on_github_request()
+        min_interval = 0.15 if self._github_token else 0.75
+        try:
+            with self._raw_lock:
+                delay = min_interval - (time.monotonic() - self._last_raw_request)
+                if delay > 0:
+                    time.sleep(delay)
+                self._last_raw_request = time.monotonic()
+            result = self._fetch_raw_png(
+                repo_name,
+                thumb_type,
+                remote_stem,
+                branch,
+                stream=stream,
+                raise_on_invalid=raise_on_invalid,
+            )
+        except requests.HTTPError as exc:
+            response = exc.response
+            if response is not None and response.status_code in (403, 429):
+                retry = response.headers.get("Retry-After", "")
+                raise RateLimitError(
+                    tr(
+                        "GitHub ограничил загрузку (HTTP {code}); Retry-After: {retry}",
+                        code=response.status_code,
+                        retry=retry or tr("не указан"),
+                    )
+                ) from exc
+            raise
+        if result is None:
+            with self._lock:
+                if len(self._negative_cache) >= 10_000:
+                    self._negative_cache.clear()
+                self._negative_cache[key] = time.time() + 86400
+        else:
+            self._source_local.value = "github"
+        return result
 
     def download_preview_bytes(
         self,
@@ -671,7 +1001,7 @@ class LibretroClient:
         branch: str = "master",
     ) -> bytes | None:
         """Download raw PNG bytes in memory for UI preview."""
-        return self._fetch_raw_png(
+        return self._fetch_source_png(
             repo_name,
             thumb_type,
             remote_stem,
@@ -686,11 +1016,17 @@ class LibretroClient:
         with self._lock:
             self._mem_indices.clear()
             self._org_repos_mem = None
+            self._wayback_mem.clear()
+            self._wayback_failed.clear()
         if self.org_cache_file.is_file():
             self.org_cache_file.unlink(missing_ok=True)
             removed += 1
         if self.repos_cache_dir.is_dir():
             for f in self.repos_cache_dir.glob("*.json"):
+                f.unlink(missing_ok=True)
+                removed += 1
+        if self.wayback_cache_dir.is_dir():
+            for f in self.wayback_cache_dir.glob("*.json"):
                 f.unlink(missing_ok=True)
                 removed += 1
         return removed

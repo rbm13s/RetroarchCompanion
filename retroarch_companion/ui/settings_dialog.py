@@ -86,6 +86,24 @@ class SettingsDialog(QDialog):
         self.workers_spin.setRange(1, 8)
         form.addRow(tr("Потоков скачивания:"), self.workers_spin)
 
+        self.source_combo = SearchableComboBox()
+        cdn_state = getattr(self.client, "_cdn_available", None)
+        if cdn_state is True:
+            cdn_status = tr("online")
+        elif cdn_state is False:
+            cdn_status = tr("offline")
+        else:
+            cdn_status = tr("не проверен")
+        for label, value in (
+            (tr("Авто (Libretro CDN → Web Archive → GitHub)"), "auto"),
+            (tr("Только Libretro CDN ({status})", status=cdn_status), "libretro"),
+            (tr("Только Web Archive (может быть медленно)"), "wayback"),
+            (tr("Только GitHub (не рекомендуется)"), "github"),
+            (tr("Только офлайн-паки"), "offline"),
+        ):
+            self.source_combo.addItem(label, value)
+        form.addRow(tr("Источник эскизов:"), self.source_combo)
+
         self.token_edit = QLineEdit()
         self.token_edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.token_edit.setPlaceholderText(
@@ -241,6 +259,8 @@ class SettingsDialog(QDialog):
         self.lang_combo.setCurrentIndex(lang_idx if lang_idx >= 0 else 0)
         self.threshold_spin.setValue(self.config.fuzzy_threshold)
         self.workers_spin.setValue(self.config.download_workers)
+        source_idx = self.source_combo.findData(self.config.thumbnail_source)
+        self.source_combo.setCurrentIndex(source_idx if source_idx >= 0 else 0)
         self.token_edit.setText(self.config.github_token)
         self.ss_dev_id_edit.setText(self.config.screenscraper_dev_id)
         self.ss_dev_pass_edit.setText(self.config.screenscraper_dev_password)
@@ -311,6 +331,8 @@ class SettingsDialog(QDialog):
 
         self.config.fuzzy_threshold = float(self.threshold_spin.value())
         self.config.download_workers = int(self.workers_spin.value())
+        self.config.thumbnail_source = str(self.source_combo.currentData() or "auto")
+        self.client.thumbnail_source = self.config.thumbnail_source
         self.config.github_token = self.token_edit.text().strip()
         self.client.update_token(self.config.github_token)
         self.config.screenscraper_dev_id = self.ss_dev_id_edit.text().strip()

@@ -494,10 +494,10 @@ def test_libretro_client_follows_git_symlink_and_guards_cycles_and_traversal(tmp
         client.download_thumbnail("Sega_-_Game_Gear", "Named_Boxarts", "LoopA", tmp_path / "loop.png", branch="HEAD")
 
     # 4. Path traversal symlink must raise LibretroError and never fetch outside repo
-    before_count = len(requested_urls)
+    before_raw = sum("raw.githubusercontent.com" in u for u in requested_urls)
     with pytest.raises(LibretroError):
         client.download_thumbnail("Sega_-_Game_Gear", "Named_Boxarts", "Evil", tmp_path / "evil.png", branch="HEAD")
-    assert len(requested_urls) == before_count + 1
+    assert sum("raw.githubusercontent.com" in u for u in requested_urls) == before_raw + 1
 
 
 def test_scan_rom_dir_dialog_warns_when_saved_dat_missing(tmp_path: Path):

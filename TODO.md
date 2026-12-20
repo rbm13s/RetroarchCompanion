@@ -13,7 +13,8 @@
 - [ ] **GitHub Token Policy for Bulk Downloads**:
   - Without a **GitHub Token**: allow only single-game (`Match manually...`) and small-batch downloads (e.g. up to 30–50 files, 1 worker with pacing), while keeping **Import from pack...**, **Libretro CDN** (when online), **ScreenScraper**, and **SteamGridDB** unrestricted.
   - For bulk playlist downloads (`Download missing (playlist / all)`) via GitHub: require a user-provided **GitHub Token** (or prompt to use an offline pack / torrent instead).
-- [ ] **Offline Packs & Torrent Support (`Import from pack...`)**:
+- [ ] **Offline Packs & Torrent Support (`Import from pack...` / `aria2c`)**:
+  - Add optional **`aria2c`**-based selective torrent downloader for `https://github.com/hunterk/libretro_builds/raw/refs/heads/master/libretro-thumbnails.torrent.7z` (extract `.torrent`, let user pick specific platform folders via `--select-file=...`, stream progress, then auto-import downloaded thumbnails).
   - Warn before large bulk downloads (`Download missing (all playlists)`) and suggest official thumbnail packs / torrents / Archive.org mirrors for full romsets.
   - Enhance `Import from pack...` to batch-import directly from extracted torrent folders using multi-stage fuzzy matching against `.lpl` labels.
 - [ ] **ScreenScraper / SteamGridDB Auto-Fallback**:
@@ -34,4 +35,6 @@
 
 - [ ] **Simple / Pro Mode Toggle**:
   - Add a mode switch (e.g., in the top bar / Settings / First-Run Wizard) between **Simple Mode** (streamlined UI hiding advanced/technical tools like raw config/shader text editors, 1G1R, arcade DAT filters, RDB matching, remap/cheat editors, storage optimizer) and **Pro Mode** (full feature set).
+- [ ] **Controls Remap Tab Redesign**:
+  - Move **Controls Remap** out of the modal dialog into its own dedicated main window tab and overhaul the interface to make viewing, editing, copying, and managing `.rmp` files much more intuitive and usable.
 
