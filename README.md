@@ -348,6 +348,10 @@ See [AGENTS.md](AGENTS.md) for architecture and domain rules. All UI strings use
 
 ---
 
+## Development & AI Assistance
+
+This project was developed by the author with AI-assisted coding and testing (using **Google Antigravity** with **Gemini** models) for architecture prototyping, PyQt6 UI implementation, refactoring, and automated `pytest` coverage. All features, edge cases, and RetroArch device integrations were reviewed and verified manually on real setups.
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
