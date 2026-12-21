@@ -260,8 +260,8 @@ def test_mainwindow_switch_all_tabs_including_playlists(tmp_path: Path) -> None:
     cfg = AppConfig(retroarch_dir=str(ra))
     win = MainWindow(config=cfg)
     try:
-        assert win.mode_tabs.count() == 6
-        for idx in (0, 1, 2, 3, 4):
+        assert win.mode_tabs.count() == 7
+        for idx in (0, 1, 2, 3, 4, 5, 6):
             win.mode_tabs.setCurrentIndex(idx)
             app.processEvents()
         assert win.playlist_panel._doc is not None

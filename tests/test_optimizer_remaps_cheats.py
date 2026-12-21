@@ -45,7 +45,7 @@ from retroarch_companion.storage_optimizer import (
     scan_convertible_disc_images,
     scan_heavy_thumbnails,
 )
-from retroarch_companion.ui.cheat_dialog import CheatDialog
+from retroarch_companion.ui.cheat_panel import CheatCatalogDialog
 from retroarch_companion.ui.optimizer_dialog import OptimizerDialog
 
 _QAPP: QApplication | None = None
@@ -204,7 +204,7 @@ def test_optimizer_remap_and_cheat_dialogs_english_ui(tmp_path: Path) -> None:
         set_language("en")
         dlgs = [
             OptimizerDialog(ra, []),
-            CheatDialog(ra, cheats_client=LibretroCheatsClient(cache_dir=tmp_path / "c")),
+            CheatCatalogDialog(ra / "cheats", LibretroCheatsClient(cache_dir=tmp_path / "c")),
         ]
         try:
             for d in dlgs:
@@ -615,10 +615,10 @@ def test_optimizer_dialog_cancel_button_enables_during_png_scan(
 def test_cheat_dialog_shows_progress_while_loading_system_list(tmp_path):
     from PyQt6.QtWidgets import QApplication
     from retroarch_companion.cheat_manager import LibretroCheatsClient
-    from retroarch_companion.ui.cheat_dialog import CheatDialog
+    from retroarch_companion.ui.cheat_panel import CheatCatalogDialog
 
     QApplication.instance() or QApplication([])
-    dlg = CheatDialog(tmp_path, cheats_client=LibretroCheatsClient(cache_dir=tmp_path / "c"))
+    dlg = CheatCatalogDialog(tmp_path / "cheats", LibretroCheatsClient(cache_dir=tmp_path / "c"))
     try:
         dlg.remote_sys_combo.addItem("Sony - PlayStation", "Sony - PlayStation")
         dlg._remote_files = ["old.cht"]

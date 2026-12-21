@@ -218,7 +218,6 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
     """All QTableWidgets in MainWindow tabs and dialogs allow independent border resizing."""
     from retroarch_companion.ui.backup_dialog import BackupDialog
     from retroarch_companion.ui.bios_dialog import BiosDialog
-    from retroarch_companion.ui.cheat_dialog import CheatDialog
     from retroarch_companion.ui.cleanup_dialog import CleanupDialog
     from retroarch_companion.ui.disk_stats_dialog import DiskStatsDialog
     from retroarch_companion.ui.optimizer_dialog import OptimizerDialog
@@ -236,7 +235,6 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
         BiosDialog(ra_dir, []),
         SavesDialog(cfg),
         OptimizerDialog(ra_dir, []),
-        CheatDialog(ra_dir),
         ProfilesDialog(cfg),
         DiskStatsDialog([], {}, None),
         ReportDialog([], []),
@@ -246,7 +244,7 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
     ]
     try:
         main_tables = win.findChildren(QTableWidget)
-        assert len(main_tables) == 6
+        assert len(main_tables) == 8
         for tbl in main_tables:
             _assert_table_excel_resizable(tbl)
 
@@ -412,8 +410,9 @@ def test_no_bare_qcombobox_instantiations_in_ui_source():
 def test_all_comboboxes_in_main_window_and_dialogs_are_searchable(qapp, tmp_path: Path):
     """Every QComboBox inside MainWindow tabs and dialogs is a SearchableComboBox."""
     from PyQt6.QtWidgets import QComboBox
+    from retroarch_companion.cheat_manager import LibretroCheatsClient
     from retroarch_companion.ui.bios_dialog import BiosDialog
-    from retroarch_companion.ui.cheat_dialog import CheatDialog
+    from retroarch_companion.ui.cheat_panel import CheatCatalogDialog
     from retroarch_companion.ui.cleanup_dialog import CleanupDialog
     from retroarch_companion.ui.profiles_dialog import ProfilesDialog
     from retroarch_companion.ui.report_dialog import ReportDialog
@@ -428,7 +427,7 @@ def test_all_comboboxes_in_main_window_and_dialogs_are_searchable(qapp, tmp_path
     win = MainWindow(config=cfg)
     dialogs = [
         BiosDialog(ra_dir, []),
-        CheatDialog(ra_dir),
+        CheatCatalogDialog(ra_dir / "cheats", LibretroCheatsClient(cache_dir=tmp_path / "c")),
         CleanupDialog(ra_dir, []),
         ProfilesDialog(cfg),
         ReportDialog([], []),

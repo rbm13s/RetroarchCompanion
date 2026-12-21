@@ -91,7 +91,16 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.act_history.isVisible() is False
         assert win.act_profiles.isVisible() is True
         assert win.act_saves.isVisible() is True
-        assert win.act_cheats.isVisible() is True
+        assert not hasattr(win, "act_cheats")
+        assert win.mode_tabs.isTabVisible(5) is True
+        assert win.cheat_panel.btn_open_dir.isHidden() is True
+        assert win.cheat_panel.filter_combo.isHidden() is True
+        assert win.cheat_panel.btn_add_code.isHidden() is True
+        assert win.cheat_panel.btn_del_code.isHidden() is True
+        assert win.cheat_panel.btn_import_cht.isHidden() is True
+        assert win.cheat_panel.btn_import_empty.isHidden() is True
+        assert win.cheat_panel.btn_create_empty.isHidden() is True
+        assert win.cheat_panel.code_table.isColumnHidden(2) is False
         assert win.btn_disk_stats.isHidden() is True
         assert win.btn_report.isHidden() is True
         assert win.info_group.isHidden() is True
@@ -131,6 +140,13 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.remap_panel.filter_combo.isHidden() is False
         assert win.remap_panel.btn_open_dir.isHidden() is False
         assert win.remap_panel.device_type_combo.isHidden() is False
+        assert win.cheat_panel.btn_open_dir.isHidden() is False
+        assert win.cheat_panel.filter_combo.isHidden() is False
+        assert win.cheat_panel.btn_add_code.isHidden() is False
+        assert win.cheat_panel.btn_del_code.isHidden() is False
+        assert win.cheat_panel.btn_import_cht.isHidden() is False
+        assert win.cheat_panel.btn_import_empty.isHidden() is False
+        assert win.cheat_panel.btn_create_empty.isHidden() is False
 
         # Switch back to Simple while on Playlists -> jumps to tab 0
         win.mode_tabs.setCurrentIndex(3)

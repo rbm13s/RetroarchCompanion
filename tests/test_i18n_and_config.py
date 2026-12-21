@@ -319,7 +319,7 @@ def test_headless_ui_english_has_no_cyrillic_and_live_switch(tmp_path: Path) -> 
     try:
         win = MainWindow(config=cfg)
         assert win.windowTitle() == "RetroArch Companion v1.0.0"
-        assert win.mode_tabs.count() == 6
+        assert win.mode_tabs.count() == 7
         _assert_widget_no_cyrillic(win, "MainWindow(en)")
 
         client = LibretroClient(cache_dir=tmp_path / "cache")
@@ -367,7 +367,8 @@ def test_headless_ui_english_has_no_cyrillic_and_live_switch(tmp_path: Path) -> 
         assert win.mode_tabs.tabText(2) == "Шейдеры"
         assert win.mode_tabs.tabText(3) == "Плейлисты"
         assert win.mode_tabs.tabText(4) == "Управление"
-        assert win.mode_tabs.tabText(5) == "Состояние RetroArch"
+        assert win.mode_tabs.tabText(5) == "Читы"
+        assert win.mode_tabs.tabText(6) == "Состояние RetroArch"
         assert win.status_panel.scan_button.text() == "Проверить сейчас"
         assert win.btn_cancel.text() == "Отменить скачивание"
 
@@ -380,7 +381,8 @@ def test_headless_ui_english_has_no_cyrillic_and_live_switch(tmp_path: Path) -> 
         assert win.mode_tabs.tabText(2) == "Shaders"
         assert win.mode_tabs.tabText(3) == "Playlists"
         assert win.mode_tabs.tabText(4) == "Controls"
-        assert win.mode_tabs.tabText(5) == "RetroArch status"
+        assert win.mode_tabs.tabText(5) == "Cheats"
+        assert win.mode_tabs.tabText(6) == "RetroArch status"
         assert win.status_panel.scan_button.text() == "Scan now"
         assert win.btn_cancel.text() == "Cancel download"
     finally:
