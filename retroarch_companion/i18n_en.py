@@ -2576,4 +2576,131 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     ),
     "Настройка прицеливания (.opt)": "Configure lightgun aiming (.opt)",
     "Прицеливание сохранено в {name}": "Aiming option saved to {name}",
+    # Cheats tab
+    "Читы": "Cheats",
+    "Без читов": "No cheats",
+    "В файле читов «{name}» есть несохранённые изменения. Сохранить их перед переходом?": (
+        "Cheat file '{name}' has unsaved changes. Save before switching?"
+    ),
+    "Все локальные .cht (cheats/)": "All local .cht (cheats/)",
+    "Всего: {total} | С читами: {found} | Активных: {enabled} | Показано: {shown}": (
+        "Total: {total} | With cheats: {found} | Active: {enabled} | Shown: {shown}"
+    ),
+    "Выберите игру слева.": "Select a game on the left.",
+    "Готово: игр {total}, с читами {found}": "Ready: {total} games, {found} with cheats",
+    "Для всех игр плейлиста уже есть локальные читы.": (
+        "All games in this playlist already have local cheat files."
+    ),
+    "Для этой игры ещё нет локального .cht файла.": (
+        "There is no local .cht file for this game yet."
+    ),
+    "Есть включённые": "With enabled cheats",
+    "Есть читы": "Has cheats",
+    "Загрузка читов": "Download Cheats",
+    "Каталог читов...": "Cheat catalog...",
+    "Каталог читов": "Cheat Catalog",
+    "Найти и скачать .cht": "Find & download .cht",
+    "Найти и скачать недостающие .cht файлы из libretro-database для игр текущего плейлиста": (
+        "Find and download missing .cht files from libretro-database for games in the current playlist"
+    ),
+    "Обновить список систем": "Refresh system list",
+    "Открыть ручной поиск и загрузку читов из онлайн-баз (libretro-database, DuckStation, CWCheat)": (
+        "Open manual cheat search and download (libretro-database, DuckStation, CWCheat)"
+    ),
+    "Отмена загрузки читов...": "Cancelling cheat download...",
+    "Поиск и скачивание читов ({count})...": "Searching & downloading cheats ({count})...",
+    "Поиск по описанию или коду...": "Filter by description or code...",
+    "Редактор читов (.cht)": "Cheat Editor (.cht)",
+    "Система «{name}» не найдена в libretro-database. Попробуйте «Каталог читов...».": (
+        "System '{name}' was not found in libretro-database. Try 'Cheat catalog...'."
+    ),
+    "Сканирование читов...": "Scanning cheats...",
+    "Скачать читы (плейлист)": "Download cheats (playlist)",
+    "Скачивание читов ({done}/{total}): {game}": "Downloading cheats ({done}/{total}): {game}",
+    "Создан файл читов: {name}": "Created cheat file: {name}",
+    "Создание файла читов": "Create cheat file",
+    "Создать пустой .cht": "Create empty .cht",
+    "Сохранение файла читов": "Save cheat file",
+    "Удаление файла читов": "Delete cheat file",
+    "Удалён файл читов: {name}": "Deleted cheat file: {name}",
+    "Файл сохранён: {name}": "File saved: {name}",
+    "Файл читов сохранён: {name}": "Cheat file saved: {name}",
+    "Фильтр читов:": "Filter cheats:",
+    "Читы: скачано {dl}, не найдено {nf}, уже были {skip}": (
+        "Cheats: downloaded {dl}, not found {nf}, already present {skip}"
+    ),
+    "нет локального .cht файла": "no local .cht file",
+    "читов: {total}, включено: {en}": "cheats: {total}, enabled: {en}",
+    "— Нет": "— None",
+    "● {total} (вкл: {en})": "● {total} (on: {en})",
+    # Cheats external import, DuckStation chtdb, CWCheat DB, GameHacking.org & empty state
+    "В выбранном источнике читы не найдены. Попробуйте другой источник или GameHacking.org.": (
+        "No cheats found in the selected source. Try another source or GameHacking.org."
+    ),
+    "Включая патчи (60 FPS, widescreen — экспериментально)": (
+        "Include patches (60 FPS, widescreen — experimental)"
+    ),
+    "Вставить из буфера": "Paste from clipboard",
+    "Выберите файл (.cht, DuckStation .cht, CWCheat .db/.ini, .txt) или вставьте коды GameShark / Action Replay / Game Genie сюда...": (
+        "Select a file (.cht, DuckStation .cht, CWCheat .db/.ini, .txt) "
+        "or paste GameShark / Action Replay / Game Genie codes here..."
+    ),
+    "Выберите файл читов": "Select cheat file",
+    "Выбрать файл...": "Choose file...",
+    "Добавить к текущим (без дубликатов)": "Add to existing (deduplicate)",
+    "Загрузка CWCheat-Database-Plus (cheat.db)...": "Loading CWCheat-Database-Plus (cheat.db)...",
+    "Загрузка списка DuckStation chtdb...": "Loading DuckStation chtdb list...",
+    "Заменить текущий файл": "Replace current file",
+    "Игра в CWCheat:": "Game in CWCheat:",
+    "Импорт читов": "Import Cheats",
+    "Импорт...": "Import...",
+    "Импортировано из CWCheat ({count}): {name}": "Imported from CWCheat ({count}): {name}",
+    "Импортировано читов: {added} → {name}": "Imported cheats: {added} → {name}",
+    "Импортировать читы из файла (.cht, DuckStation, CWCheat) или буфера обмена": (
+        "Import cheats from a file (.cht, DuckStation, CWCheat) or clipboard"
+    ),
+    "Импортировать читы из файла (.cht, DuckStation, CWCheat) или вставить коды текстом": (
+        "Import cheats from a file (.cht, DuckStation, CWCheat) or paste codes as text"
+    ),
+    "Конвертировано из DuckStation: {name} (кодов: {count})": (
+        "Converted from DuckStation: {name} (codes: {count})"
+    ),
+    "Конвертировано из DuckStation: {name} (кодов: {count}, пропущено Assembly: {skipped})": (
+        "Converted from DuckStation: {name} (codes: {count}, skipped Assembly: {skipped})"
+    ),
+    "Найти страницу этой игры на GameHacking.org в браузере (экспорт в Libretro .cht)": (
+        "Search this game on GameHacking.org in browser (export as Libretro .cht)"
+    ),
+    "Ничего не найдено по запросу «{query}» (всего в источнике: {total}). Попробуйте изменить фильтр или поискать на GameHacking.org.": (
+        "Nothing found for '{query}' (total in source: {total}). "
+        "Try changing the filter or searching on GameHacking.org."
+    ),
+    "Обновить базу": "Refresh database",
+    "Ожидание файла или текста...": "Waiting for a file or pasted text...",
+    "Патчи работают в экспериментальном режиме: импортируются только совместимые GameShark-коды, Assembly-патчи DuckStation пропускаются.": (
+        "Patches are experimental: only compatible GameShark codes are imported; "
+        "DuckStation Assembly patches are skipped."
+    ),
+    "Распознан формат: {fmt} | Найдено читов: {count}": (
+        "Detected format: {fmt} | Cheats found: {count}"
+    ),
+    "Распознан формат: {fmt} | Найдено читов: {count} (пропущено несовместимых блоков/Assembly: {skipped})": (
+        "Detected format: {fmt} | Cheats found: {count} (skipped incompatible/Assembly blocks: {skipped})"
+    ),
+    "Режим импорта:": "Import mode:",
+    "Сбросить фильтр": "Clear filter",
+    "Файлы читов (*.cht *.db *.ini *.txt);;Все файлы (*.*)": (
+        "Cheat files (*.cht *.db *.ini *.txt);;All files (*.*)"
+    ),
+    "Фильтр по серийнику PS1 (например SLUS-00986, SCES)...": (
+        "Filter by PS1 serial (e.g. SLUS-00986, SCES)..."
+    ),
+    "Формат: {fmt} — совместимых читов: 0 (пропущено несовместимых блоков: {skipped}).": (
+        "Format: {fmt} — compatible cheats: 0 (skipped incompatible blocks: {skipped})."
+    ),
+    "Целевая игра:": "Target game:",
+    "Читы не распознаны. Проверьте формат файла или текста.": (
+        "No cheats recognized. Check the file or pasted text format."
+    ),
+    "патч — эксп.": "patch — exp.",
 }

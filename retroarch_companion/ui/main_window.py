@@ -77,7 +77,7 @@ from ..workers import (
 )
 from .backup_dialog import BackupDialog
 from .bios_dialog import BiosDialog
-from .cheat_dialog import CheatDialog
+from .cheat_panel import CheatPanel
 from .cleanup_dialog import CleanupDialog
 from .disk_stats_dialog import DiskStatsDialog
 from .icons import fa_icon
@@ -467,9 +467,6 @@ class MainWindow(QMainWindow):
         self.act_optimizer = self.tools_menu.addAction(
             fa_icon("compress", "warning"), "", self._open_optimizer_dialog
         )
-        self.act_cheats = self.tools_menu.addAction(
-            fa_icon("bolt", "warning"), "", self._open_cheat_dialog
-        )
         self.tools_menu.addSeparator()
         self.act_history = self.tools_menu.addAction(
             fa_icon("clock-rotate-left", "accent"), "", self._open_history_dialog
@@ -762,7 +759,11 @@ class MainWindow(QMainWindow):
         self.remap_panel = RemapPanel(self.config, parent=self)
         self.mode_tabs.addTab(self.remap_panel, fa_icon("gamepad", "accent"), tr("Управление"))
 
-        # Tab 5: RetroArch Status dashboard
+        # Tab 5: Cheats Manager workspace
+        self.cheat_panel = CheatPanel(self.config, parent=self)
+        self.mode_tabs.addTab(self.cheat_panel, fa_icon("bolt", "warning"), tr("Читы"))
+
+        # Tab 6: RetroArch Status dashboard
         self.status_panel = StatusPanel(self)
         self.status_panel.action_requested.connect(self._open_status_finding)
         self.mode_tabs.addTab(self.status_panel, fa_icon("heart-pulse", "success"), tr("Состояние RetroArch"))
@@ -829,10 +830,11 @@ class MainWindow(QMainWindow):
         for card in self.preview_cards.values():
             card.meta_label.setVisible(is_pro)
 
-        # Tab 1 (Overlays) & Tab 2 (Shaders)
+        # Tab 1 (Overlays), Tab 2 (Shaders), Tab 4 (Controls), Tab 5 (Cheats)
         self.overlay_panel.apply_ui_mode(mode)
         self.shader_panel.apply_ui_mode(mode)
         self.remap_panel.apply_ui_mode(mode)
+        self.cheat_panel.apply_ui_mode(mode)
 
     def _on_toggle_ui_mode(self) -> None:
         self.config.ui_mode = "pro" if self.btn_ui_mode.isChecked() else "simple"
@@ -878,7 +880,6 @@ class MainWindow(QMainWindow):
             tr("Упаковать сохранения, конфиги и плейлисты в архив .7z")
         )
         self.act_optimizer.setText(tr("Оптимизация места (PNG / CHD)..."))
-        self.act_cheats.setText(tr("Менеджер читов (cheats/)..."))
         self.act_history.setText(tr("История операций..."))
         self.btn_profiles.setToolTip(
             tr("Управление профилями устройств (добавить / изменить / переключить)")
@@ -946,12 +947,14 @@ class MainWindow(QMainWindow):
             tr("Шейдеры"),
             tr("Плейлисты"),
             tr("Управление"),
+            tr("Читы"),
             tr("Состояние RetroArch"),
         ]
         for i, txt in enumerate(tab_titles):
             if i < self.mode_tabs.count():
                 self.mode_tabs.setTabText(i, txt)
         self.remap_panel.retranslate_ui()
+        self.cheat_panel.retranslate_ui()
         self.status_panel.retranslate_ui()
 
         busy = (self._download_worker is not None and self._download_worker.isRunning()) or (
@@ -1008,6 +1011,10 @@ class MainWindow(QMainWindow):
                 return
             self.remap_panel.ensure_loaded()
         elif index == 5:
+            if not self._ensure_mtp_category_pulled("cheats", tr("Читы")):
+                return
+            self.cheat_panel.ensure_loaded()
+        elif index == 6:
             self.status_panel.ensure_scanned()
 
     def _open_status_finding(self, category: str) -> None:
@@ -1089,7 +1096,6 @@ class MainWindow(QMainWindow):
             self.act_saves,
             self.act_backup,
             self.act_optimizer,
-            self.act_cheats,
         ):
             act.setEnabled(valid_dir and not busy)
         self.btn_dl_playlist.setEnabled(has_pl and not busy)
@@ -1119,6 +1125,7 @@ class MainWindow(QMainWindow):
             self.playlist_combo,
             self.playlist_panel,
             self.remap_panel,
+            self.cheat_panel,
             self.status_panel,
             self.chk_snaps,
             self.chk_titles,
@@ -1241,6 +1248,8 @@ class MainWindow(QMainWindow):
             self.playlist_panel.reset_for_new_dir()
             self.remap_panel.set_playlists([])
             self.remap_panel.reset_for_new_dir()
+            self.cheat_panel.set_playlists([])
+            self.cheat_panel.reset_for_new_dir()
             self.status_panel.set_scan_context(None, [], [])
             self.status_panel.clear_results()
             return
@@ -1266,6 +1275,8 @@ class MainWindow(QMainWindow):
             self.playlist_panel.set_playlists([])
             self.remap_panel.set_playlists([])
             self.remap_panel.reset_for_new_dir()
+            self.cheat_panel.set_playlists([])
+            self.cheat_panel.reset_for_new_dir()
             self.status_panel.set_scan_context(None, [], [])
             self.status_panel.clear_results()
             return
@@ -1309,6 +1320,10 @@ class MainWindow(QMainWindow):
         self.remap_panel.set_playlists(self.playlists)
         self.remap_panel.reset_for_new_dir(
             refresh_if_visible=(self.mode_tabs.currentIndex() == 4)
+        )
+        self.cheat_panel.set_playlists(self.playlists)
+        self.cheat_panel.reset_for_new_dir(
+            refresh_if_visible=(self.mode_tabs.currentIndex() == 5)
         )
         self.status_panel.set_scan_context(
             Path(self.config.retroarch_dir), self.playlists, self._enabled_types()
@@ -3103,17 +3118,6 @@ class MainWindow(QMainWindow):
         if dlg.playlists_modified:
             self.reload_playlists()
 
-    def _open_cheat_dialog(self) -> None:
-        if not self.config.is_valid_retroarch_dir():
-            return
-        if not self._ensure_mtp_category_pulled("cheats", tr("Менеджер читов")):
-            return
-        CheatDialog(
-            Path(self.config.retroarch_dir),
-            github_token=self.config.github_token,
-            parent=self,
-        ).exec()
-
     def _on_card_image_dropped(self, thumb_type: str, image_path: Path) -> None:
         sel = self._current_game_selection()
         if not sel:
@@ -3188,6 +3192,7 @@ class MainWindow(QMainWindow):
         if dlg.exec() == SettingsDialog.DialogCode.Accepted:
             self.retroarch_edit.setText(self.config.retroarch_dir)
             self.overlay_panel.bezel_client.update_token(self.config.github_token)
+            self.cheat_panel.update_token(self.config.github_token)
             self.apply_ui_mode()
 
             if dlg.cache_cleared:
@@ -3200,6 +3205,7 @@ class MainWindow(QMainWindow):
                 self.shader_panel.retranslate_ui()
                 self.playlist_panel.retranslate_ui()
                 self.remap_panel.retranslate_ui()
+                self.cheat_panel.retranslate_ui()
                 self.status_panel.retranslate_ui()
 
             if (
@@ -3252,6 +3258,7 @@ class MainWindow(QMainWindow):
         self.shader_panel.shutdown_workers()
         self.playlist_panel.shutdown_workers()
         self.remap_panel.shutdown_workers()
+        self.cheat_panel.shutdown_workers()
         self.status_panel.shutdown_worker()
         if self._match_worker:
             self._match_worker.cancel()
