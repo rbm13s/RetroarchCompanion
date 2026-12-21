@@ -327,7 +327,7 @@ def test_headless_ui_english_has_no_cyrillic_and_live_switch(tmp_path: Path) -> 
     dialogs: list[QWidget] = []
     try:
         win = MainWindow(config=cfg)
-        assert win.windowTitle() == "RetroArch Companion v1.0.0"
+        assert win.windowTitle() == "RetroArch Companion v1.1.0"
         assert win.mode_tabs.count() == 7
         _assert_widget_no_cyrillic(win, "MainWindow(en)")
 
