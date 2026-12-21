@@ -123,6 +123,7 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
             "btn_cleanup",
             "btn_bios",
             "btn_tools",
+            "btn_about",
         ):
             btn = getattr(win, btn_attr)
             assert not btn.icon().isNull(), f"Missing icon on MainWindow.{btn_attr}"
@@ -164,6 +165,7 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
 def test_dialogs_have_window_and_action_icons(qapp, tmp_path: Path):
     """Sample dialogs initialize cleanly in offscreen mode with non-null Font Awesome icons."""
     from retroarch_companion.cheat_manager import LibretroCheatsClient
+    from retroarch_companion.ui.about_dialog import AboutDialog
     from retroarch_companion.ui.bios_dialog import BiosDialog
     from retroarch_companion.ui.cheat_panel import CheatCatalogDialog
     from retroarch_companion.ui.disk_stats_dialog import DiskStatsDialog
@@ -178,6 +180,7 @@ def test_dialogs_have_window_and_action_icons(qapp, tmp_path: Path):
     cfg = AppConfig(retroarch_dir=str(ra_dir))
 
     dialogs = [
+        AboutDialog(auto_check=False),
         BiosDialog(ra_dir, []),
         SavesDialog(cfg),
         OptimizerDialog(ra_dir, []),

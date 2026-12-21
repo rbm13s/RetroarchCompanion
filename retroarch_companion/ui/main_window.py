@@ -75,6 +75,7 @@ from ..workers import (
     LocalPreviewWorker,
     MatchWorker,
 )
+from .about_dialog import AboutDialog
 from .backup_dialog import BackupDialog
 from .bios_dialog import BiosDialog
 from .cheat_panel import CheatPanel
@@ -103,7 +104,7 @@ from .searchable_combo import SearchableComboBox
 from .settings_dialog import SettingsDialog
 from .shader_panel import ShaderPanel
 from .status_panel import StatusPanel
-from .style import apply_app_style
+from .style import apply_app_style, apply_app_theme, is_dark_theme, muted_text_hex
 from .thumbnail_import_dialog import ThumbnailImportDialog
 
 logger = logging.getLogger(__name__)
@@ -334,11 +335,19 @@ class MainWindow(QMainWindow):
         self._search_timer.setInterval(120)
         self._search_timer.timeout.connect(self._rebuild_games_table)
 
+        app_inst = QApplication.instance()
+        if isinstance(app_inst, QApplication):
+            apply_app_theme(app_inst, getattr(self.config, "theme", "auto"))
+            hints = app_inst.styleHints()
+            if hasattr(hints, "colorSchemeChanged"):
+                hints.colorSchemeChanged.connect(self._on_system_color_scheme_changed)
+
         self.setWindowIcon(fa_icon("gamepad", "primary"))
         self.setWindowTitle(APP_TITLE)
         self.resize(1280, 800)
 
         self._build_ui()
+        self._apply_theme_styles()
         self.reload_playlists()
         self._maybe_auto_pull_mtp()
         self._start_startup_cdn_probe()
@@ -424,10 +433,6 @@ class MainWindow(QMainWindow):
         top_bar.addWidget(self.btn_refresh)
 
         self.ra_version_label = QLabel()
-        self.ra_version_label.setStyleSheet(
-            "QLabel { color: #9aa0a6; background: rgba(255,255,255,0.06); "
-            "border: 1px solid #353945; border-radius: 4px; padding: 2px 7px; font-size: 11px; }"
-        )
         self.ra_version_label.setVisible(False)
         top_bar.addWidget(self.ra_version_label)
 
@@ -478,6 +483,12 @@ class MainWindow(QMainWindow):
         self.btn_ui_mode.setCheckable(True)
         self.btn_ui_mode.clicked.connect(self._on_toggle_ui_mode)
         top_bar.addWidget(self.btn_ui_mode)
+
+        self.btn_about = QPushButton()
+        self.btn_about.setIcon(fa_icon("circle-question", "primary"))
+        self.btn_about.setFixedWidth(32)
+        self.btn_about.clicked.connect(self._open_about_dialog)
+        top_bar.addWidget(self.btn_about)
 
         main_layout.addLayout(top_bar)
 
@@ -858,6 +869,9 @@ class MainWindow(QMainWindow):
         )
         self.btn_bios.setText(tr("Проверка BIOS..."))
         self._update_ui_mode_button()
+        self.btn_about.setToolTip(
+            tr("О программе, лицензия и проверка обновлений на GitHub")
+        )
         self.btn_bios.setToolTip(
             tr("Проверить наличие, регистр имён и MD5-хеши BIOS-файлов в папке system/")
         )
@@ -3179,6 +3193,40 @@ class MainWindow(QMainWindow):
             if item is not None:
                 self.games_table.scrollToItem(item)
 
+    def _on_system_color_scheme_changed(self, _scheme) -> None:
+        if (getattr(self.config, "theme", "auto") or "auto").strip().lower() == "auto":
+            apply_app_theme(QApplication.instance(), "auto")
+            self._apply_theme_styles()
+
+    def _apply_theme_styles(self) -> None:
+        """Refresh theme-dependent inline styles and neutral icons."""
+        muted = muted_text_hex()
+        if is_dark_theme():
+            self.ra_version_label.setStyleSheet(
+                f"QLabel {{ color: {muted}; background: rgba(255,255,255,0.06); "
+                "border: 1px solid #353945; border-radius: 4px; padding: 2px 7px; font-size: 11px; }}"
+            )
+        else:
+            self.ra_version_label.setStyleSheet(
+                f"QLabel {{ color: {muted}; background: rgba(0,0,0,0.04); "
+                "border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 7px; font-size: 11px; }}"
+            )
+        self.repo_label.setStyleSheet(f"color: {muted};")
+        self.disk_stats_label.setStyleSheet(f"color: {muted}; font-size: 11px;")
+        self.btn_settings.setIcon(fa_icon("gear"))
+        self.btn_tools.setIcon(fa_icon("wrench"))
+        self._update_ui_mode_button()
+        self.overlay_panel.disk_stats_label.setStyleSheet(f"color: {muted}; font-size: 11px;")
+        self.overlay_panel.preview_caption_lbl.setStyleSheet(f"color: {muted}; font-size: 11px;")
+        self.cheat_panel.counts_lbl.setStyleSheet(f"color: {muted}; font-size: 11px;")
+        self.remap_panel.counts_lbl.setStyleSheet(f"color: {muted};")
+
+    def _open_about_dialog(self) -> None:
+        AboutDialog(
+            github_token=self.config.github_token,
+            parent=self,
+        ).exec()
+
     def _open_settings_dialog(self) -> None:
         old_dir = self.config.retroarch_dir
         old_overrides = dict(self.config.repo_overrides)
@@ -3207,6 +3255,9 @@ class MainWindow(QMainWindow):
                 self.remap_panel.retranslate_ui()
                 self.cheat_panel.retranslate_ui()
                 self.status_panel.retranslate_ui()
+
+            if dlg.theme_changed:
+                self._apply_theme_styles()
 
             if (
                 self.config.retroarch_dir != old_dir

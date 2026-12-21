@@ -2703,4 +2703,26 @@ EXTRA_RU_TO_EN: dict[str, str] = {
         "No cheats recognized. Check the file or pasted text format."
     ),
     "патч — эксп.": "patch — exp.",
+    # Theme settings
+    "Тема оформления:": "Color theme:",
+    "Авто (как в системе)": "Auto (system)",
+    "Светлая": "Light",
+    "Тёмная": "Dark",
+    # About dialog & update check
+    "О программе — {app_name}": "About — {app_name}",
+    "О программе, лицензия и проверка обновлений на GitHub": (
+        "About, license, and GitHub update check"
+    ),
+    "Утилита для управления установками RetroArch: эскизы, оверлеи, шейдеры, плейлисты, переназначение управления, читы, BIOS и бэкапы.": (
+        "Desktop utility for managing RetroArch installations: thumbnails, overlays, "
+        "shaders, playlists, control remaps, cheats, BIOS, and backups."
+    ),
+    "Проверка обновлений...": "Checking for updates...",
+    "Проверка обновлений на GitHub...": "Checking GitHub releases for updates...",
+    "Проверить обновления": "Check for updates",
+    "Лицензия (MIT):": "License (MIT):",
+    "Доступно обновление: {tag}": "Update available: {tag}",
+    "Открыть релиз на GitHub ↗": "Open release on GitHub ↗",
+    "У вас установлена актуальная версия ({ver}).": "You are using the latest version ({ver}).",
+    "Не удалось проверить обновления: {error}": "Failed to check for updates: {error}",
 }
