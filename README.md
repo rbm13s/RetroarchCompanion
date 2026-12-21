@@ -351,3 +351,5 @@ See [AGENTS.md](AGENTS.md) for architecture and domain rules. All UI strings use
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+Controller illustrations (`assets/controllers/*.png`) and button prompt icons (`assets/prompts/**/*.svg`) are sourced from [AL2009man/Gamepad-Asset-Pack](https://github.com/AL2009man/Gamepad-Asset-Pack) and [AL2009man/Gamepad-Prompt-Asset-Pack](https://github.com/AL2009man/Gamepad-Prompt-Asset-Pack) under the MIT License ([controllers](assets/controllers/LICENSE-Gamepad-Asset-Pack.txt), [prompts](assets/prompts/LICENSE-Gamepad-Prompt-Asset-Pack.txt)). Retro console controller SVGs (`assets/controllers/retro/*.svg`) include skins from [frolovlife/gamepadviewer-skins](https://github.com/frolovlife/gamepadviewer-skins) under [MPL-2.0](assets/controllers/retro/LICENSE-gamepadviewer-skins-MPL2.txt) and [zzattack/munia](https://github.com/zzattack/munia) (`n64.svg`, `gamecube.svg`) under [MIT](assets/controllers/retro/LICENSE-munia-MIT.txt). `assets/controllers/wiiu_pro.png` is sourced from Wikimedia Commons (Public Domain).

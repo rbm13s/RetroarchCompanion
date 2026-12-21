@@ -351,3 +351,5 @@ $env:QT_QPA_PLATFORM="offscreen"
 ## Лицензия
 
 Проект распространяется под лицензией [MIT License](../LICENSE).
+
+Иллюстрации геймпадов (`assets/controllers/*.png`) и иконки кнопок (`assets/prompts/**/*.svg`) взяты из [AL2009man/Gamepad-Asset-Pack](https://github.com/AL2009man/Gamepad-Asset-Pack) и [AL2009man/Gamepad-Prompt-Asset-Pack](https://github.com/AL2009man/Gamepad-Prompt-Asset-Pack) под лицензией MIT ([контроллеры](../assets/controllers/LICENSE-Gamepad-Asset-Pack.txt), [иконки](../assets/prompts/LICENSE-Gamepad-Prompt-Asset-Pack.txt)). Ретро-контроллеры (`assets/controllers/retro/*.svg`) используют векторные скины из [frolovlife/gamepadviewer-skins](https://github.com/frolovlife/gamepadviewer-skins) под лицензией [MPL-2.0](../assets/controllers/retro/LICENSE-gamepadviewer-skins-MPL2.txt) и [zzattack/munia](https://github.com/zzattack/munia) (`n64.svg`, `gamecube.svg`) под лицензией [MIT](../assets/controllers/retro/LICENSE-munia-MIT.txt). `assets/controllers/wiiu_pro.png` взят с Wikimedia Commons (Public Domain).
