@@ -180,6 +180,7 @@ class DeviceProfile:
     mtp_storage: str = ""
     mtp_subpath: str = "retroarch"
     shader_preview_image: str = ""
+    remap_gamepad: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +222,7 @@ def profiles_from_config(config: AppConfig) -> list[DeviceProfile]:
                 mtp_storage=str(raw.get("mtp_storage") or "").strip(),
                 mtp_subpath=str(raw.get("mtp_subpath") or "retroarch").strip() or "retroarch",
                 shader_preview_image=str(raw.get("shader_preview_image") or "").strip(),
+                remap_gamepad=str(raw.get("remap_gamepad") or "").strip().lower(),
             )
         )
     return out

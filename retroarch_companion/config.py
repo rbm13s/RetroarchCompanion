@@ -119,6 +119,7 @@ class AppConfig:
     show_screenshot_in_overlay: bool = True
     show_shader_in_overlay: bool = False
     shader_preview_image: str = ""
+    remap_gamepad: str = ""
     device_profiles: list[dict[str, Any]] = field(default_factory=list)
     active_profile: str = ""
     chdman_path: str = ""
@@ -218,6 +219,7 @@ class AppConfig:
         raw_show_shader = data.get("show_shader_in_overlay", False)
         show_shader_in_overlay = raw_show_shader if isinstance(raw_show_shader, bool) else False
         shader_preview_image = _safe_str(data.get("shader_preview_image"), "").strip()
+        remap_gamepad = _safe_str(data.get("remap_gamepad"), "").strip().lower()
 
         raw_profiles = data.get("device_profiles", [])
         device_profiles: list[dict[str, Any]] = []
@@ -247,6 +249,7 @@ class AppConfig:
                         "mtp_storage": _safe_str(entry.get("mtp_storage"), "").strip(),
                         "mtp_subpath": _safe_str(entry.get("mtp_subpath"), "retroarch").strip() or "retroarch",
                         "shader_preview_image": _safe_str(entry.get("shader_preview_image"), "").strip(),
+                        "remap_gamepad": _safe_str(entry.get("remap_gamepad"), "").strip().lower(),
                     }
                 )
         active_profile = _safe_str(data.get("active_profile"), "").strip()
@@ -285,6 +288,7 @@ class AppConfig:
             show_screenshot_in_overlay=show_screenshot_in_overlay,
             show_shader_in_overlay=show_shader_in_overlay,
             shader_preview_image=shader_preview_image,
+            remap_gamepad=remap_gamepad,
             device_profiles=device_profiles,
             active_profile=active_profile,
             chdman_path=chdman_path,
@@ -335,6 +339,26 @@ class AppConfig:
                     prof["shader_preview_image"] = cleaned
                     return
         self.shader_preview_image = cleaned
+
+    def get_remap_gamepad(self) -> str:
+        """Return saved physical gamepad id for the active profile (empty = auto)."""
+        active = (self.active_profile or "").strip()
+        if active:
+            for prof in self.device_profiles:
+                if prof.get("name") == active:
+                    return str(prof.get("remap_gamepad", "") or "").strip().lower()
+        return (self.remap_gamepad or "").strip().lower()
+
+    def set_remap_gamepad(self, gamepad_id: str) -> None:
+        """Store physical gamepad id on the active profile (or top-level fallback)."""
+        cleaned = str(gamepad_id or "").strip().lower()
+        active = (self.active_profile or "").strip()
+        if active:
+            for prof in self.device_profiles:
+                if prof.get("name") == active:
+                    prof["remap_gamepad"] = cleaned
+                    return
+        self.remap_gamepad = cleaned
 
     def set_manual_match(self, playlist_name: str, game_label: str, remote_name: str) -> None:
         """Save or update a manual remote match for a game."""

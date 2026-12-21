@@ -21,6 +21,7 @@
   "show_screenshot_in_overlay": true,
   "show_shader_in_overlay": false,
   "shader_preview_image": "",
+  "remap_gamepad": "",
   "device_profiles": [],
   "active_profile": "",
   "chdman_path": "",
