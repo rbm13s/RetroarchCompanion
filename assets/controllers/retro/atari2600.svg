@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320">
+  <defs>
+    <linearGradient id="a26base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c303a"/>
+      <stop offset="100%" stop-color="#1c1f27"/>
+    </linearGradient>
+    <radialGradient id="a26boot" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#3c4252"/>
+      <stop offset="100%" stop-color="#191c24"/>
+    </radialGradient>
+  </defs>
+  <!-- Classic CX40 Square Base -->
+  <rect x="44" y="28" width="272" height="264" rx="18" fill="url(#a26base)" stroke="#555c70" stroke-width="2.5"/>
+  <!-- Orange classic Atari border groove -->
+  <rect x="60" y="44" width="240" height="232" rx="12" fill="none" stroke="#d97a2b" stroke-width="2.2" opacity="0.85"/>
+  <!-- Red Fire Button (Top-Left) -->
+  <circle cx="98" cy="84" r="22" fill="#232630" stroke="#5a6175" stroke-width="1.5"/>
+  <circle cx="98" cy="84" r="16" fill="#d6423a" stroke="#f27a73" stroke-width="2"/>
+  <!-- Center Joystick Boot (Hexagonal/Circular) -->
+  <circle cx="180" cy="172" r="76" fill="url(#a26boot)" stroke="#52596e" stroke-width="2"/>
+  <circle cx="180" cy="172" r="56" fill="#222631" stroke="#454b5e" stroke-width="1.6"/>
+  <circle cx="180" cy="172" r="36" fill="#2a2f3d" stroke="#5b637a" stroke-width="1.6"/>
+  <!-- Stick Top -->
+  <circle cx="180" cy="172" r="18" fill="#181b22" stroke="#d97a2b" stroke-width="2.2"/>
+  <!-- Direction Arrows -->
+  <polygon points="180,104 173,115 187,115" fill="#d97a2b" opacity="0.8"/>
+  <polygon points="180,240 173,229 187,229" fill="#d97a2b" opacity="0.8"/>
+  <polygon points="112,172 123,165 123,179" fill="#d97a2b" opacity="0.8"/>
+  <polygon points="248,172 237,165 237,179" fill="#d97a2b" opacity="0.8"/>
+</svg>
