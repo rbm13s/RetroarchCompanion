@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
 
 from .. import APP_NAME
 from ..config import AppConfig
-from ..i18n import set_language, tr
+from ..i18n import LANGUAGE_CHOICES, set_language, tr
 from ..profile_manager import (
     PLATFORM_PRESETS,
     DeviceProfile,
@@ -101,8 +101,8 @@ class FirstRunDialog(QDialog):
 
         self.lang_combo = SearchableComboBox()
         self.lang_combo.addItem("", "auto")
-        self.lang_combo.addItem("", "en")
-        self.lang_combo.addItem("", "ru")
+        for code, label in LANGUAGE_CHOICES:
+            self.lang_combo.addItem(label, code)
         idx = self.lang_combo.findData(self.config.language)
         self.lang_combo.setCurrentIndex(idx if idx >= 0 else 0)
         self.lang_combo.currentIndexChanged.connect(self._on_language_changed)
@@ -191,8 +191,6 @@ class FirstRunDialog(QDialog):
         )
         self.lang_row_lbl.setText(tr("Язык интерфейса:"))
         self.lang_combo.setItemText(0, tr("Авто (язык системы)"))
-        self.lang_combo.setItemText(1, tr("English"))
-        self.lang_combo.setItemText(2, tr("Русский"))
 
         self.mode_row_lbl.setText(tr("Режим интерфейса:"))
         self.mode_combo.setItemText(0, tr("Простой (рекомендуется для новичков)"))

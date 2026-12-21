@@ -23,7 +23,7 @@ from PyQt6.QtCore import Qt
 
 from .. import APP_NAME
 from ..config import AppConfig
-from ..i18n import set_language, tr
+from ..i18n import LANGUAGE_CHOICES, set_language, tr
 from ..libretro_client import LibretroClient
 from ..screenscraper_client import ScreenScraperClient
 from ..steamgriddb_client import SteamGridDBClient
@@ -76,8 +76,8 @@ class SettingsDialog(QDialog):
 
         self.lang_combo = SearchableComboBox()
         self.lang_combo.addItem(tr("Авто (язык системы)"), "auto")
-        self.lang_combo.addItem("English", "en")
-        self.lang_combo.addItem("Русский", "ru")
+        for code, label in LANGUAGE_CHOICES:
+            self.lang_combo.addItem(label, code)
         form.addRow(tr("Язык интерфейса:"), self.lang_combo)
 
         self.ui_mode_combo = SearchableComboBox()

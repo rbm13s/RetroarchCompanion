@@ -72,11 +72,20 @@ def test_detect_system_language_mappings(monkeypatch) -> None:
     assert detect_system_language() == "en"
     assert resolve_language("auto") == "en"
 
-    # Non-Russian and non-English locales must fall back to English
-    for foreign in ("de_DE.UTF-8", "ja_JP.UTF-8", "fr_FR.UTF-8", "es_ES"):
-        monkeypatch.setenv("LC_ALL", foreign)
-        assert detect_system_language() == "en"
-        assert resolve_language("auto") == "en"
+    # Supported non-en/ru locales resolve to their own language; unsupported fall back to English
+    for loc, expected in (
+        ("de_DE.UTF-8", "de"),
+        ("ja_JP.UTF-8", "ja"),
+        ("fr_FR.UTF-8", "fr"),
+        ("es_ES", "es"),
+        ("pt_BR.UTF-8", "pt-br"),
+        ("zh_CN.UTF-8", "zh-cn"),
+        ("it_IT.UTF-8", "en"),
+        ("ko_KR.UTF-8", "en"),
+    ):
+        monkeypatch.setenv("LC_ALL", loc)
+        assert detect_system_language() == expected
+        assert resolve_language("auto") == expected
 
     assert resolve_language("ru") == "ru"
     assert resolve_language("en") == "en"
@@ -111,7 +120,7 @@ def test_app_config_load_missing_and_malformed(tmp_path: Path) -> None:
     weird.write_text(
         '{"retroarch_dir": null, "github_token": null, "fuzzy_threshold": "bad", '
         '"download_workers": null, "enabled_types": ["Invalid_Type"], '
-        '"repo_overrides": {}, "language": "FR"}',
+        '"repo_overrides": {}, "language": "XX"}',
         encoding="utf-8",
     )
     loaded_weird = AppConfig.load(weird)
@@ -439,3 +448,39 @@ def test_settings_dialog_has_key_and_account_links(tmp_path: Path) -> None:
         }
     finally:
         dialog.close()
+
+
+def test_all_translations_complete_placeholders_and_headless_ui(tmp_path: Path) -> None:
+    from retroarch_companion.i18n import RU_TO_EN, SUPPORTED_LANGUAGES, TRANSLATIONS, tr
+
+    _app()
+    placeholder_re = re.compile(r"\{[a-zA-Z0-9_]+\}")
+    new_langs = ("es", "pt-br", "zh-cn", "ja", "fr", "de")
+    for lang in new_langs:
+        assert lang in SUPPORTED_LANGUAGES
+        cat = TRANSLATIONS[lang]
+        assert len(cat) == len(RU_TO_EN), f"{lang} key count mismatch"
+        for ru_key, en_val in RU_TO_EN.items():
+            assert ru_key in cat, f"Missing key in {lang}: {ru_key!r}"
+            tr_val = cat[ru_key]
+            assert tr_val.strip(), f"Empty translation in {lang}: {ru_key!r}"
+            assert not _CYRILLIC_RE.search(tr_val), f"Cyrillic left in {lang}: {tr_val!r}"
+            assert set(placeholder_re.findall(en_val)) == set(
+                placeholder_re.findall(tr_val)
+            ), f"Placeholder mismatch in {lang} for {ru_key!r}"
+
+    ra = tmp_path / "ra_langs"
+    (ra / "playlists").mkdir(parents=True)
+    prev_lang = get_language()
+    try:
+        for lang in new_langs:
+            cfg = AppConfig(retroarch_dir=str(ra), language=lang)
+            set_language(lang)
+            win = MainWindow(config=cfg)
+            try:
+                _assert_widget_no_cyrillic(win, f"MainWindow({lang})")
+            finally:
+                win.close()
+        assert tr("Обзор...") != "Обзор..." or get_language() == "ru"
+    finally:
+        set_language(prev_lang)
