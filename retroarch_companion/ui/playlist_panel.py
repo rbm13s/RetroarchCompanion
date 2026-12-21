@@ -82,6 +82,7 @@ from .icons import fa_icon
 from .qt_utils import configure_resizable_table, confirm_destructive, reorder_list_inplace
 from .rdb_match_dialog import RdbMatchDialog
 from .searchable_combo import SearchableComboBox
+from .style import muted_text_hex
 
 
 def _core_basename(core_path: str) -> str:
@@ -873,7 +874,7 @@ class PlaylistPanel(QWidget):
 
         # Row 6: Bottom status bar (consistent with Tabs 0, 1, 2)
         self.status_lbl = QLabel()
-        self.status_lbl.setStyleSheet("color: #ccc;")
+        self.status_lbl.setStyleSheet(f"color: {muted_text_hex()};")
         root.addWidget(self.status_lbl)
 
     def retranslate_ui(self) -> None:

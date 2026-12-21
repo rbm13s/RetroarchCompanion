@@ -27,6 +27,7 @@ DEFAULT_REPO_OVERRIDES: dict[str, str] = {}
 VALID_LANGUAGE_SETTINGS = ("auto", *SUPPORTED_LANGUAGES)
 VALID_THUMBNAIL_SOURCES = ("auto", "libretro", "wayback", "github", "offline")
 VALID_UI_MODES = ("simple", "pro")
+VALID_THEMES = ("auto", "light", "dark")
 
 
 def encode_manual_match(
@@ -99,6 +100,7 @@ class AppConfig:
     retroarch_dir: str = ""
     language: str = "auto"
     ui_mode: str = "simple"
+    theme: str = "auto"
     enabled_types: list[str] = field(
         default_factory=lambda: ["Named_Snaps", "Named_Titles"]
     )
@@ -199,6 +201,9 @@ class AppConfig:
         lang_raw = _safe_str(data.get("language"), "auto").strip().lower()
         language = lang_raw if lang_raw in VALID_LANGUAGE_SETTINGS else "auto"
 
+        theme_raw = _safe_str(data.get("theme"), "auto").strip().lower()
+        theme = theme_raw if theme_raw in VALID_THEMES else "auto"
+
         # Existing configs created before ui_mode was introduced default to "pro"
         # so current users do not lose access to controls unexpectedly.
         if "ui_mode" not in data:
@@ -272,6 +277,7 @@ class AppConfig:
             retroarch_dir=_safe_str(data.get("retroarch_dir"), "").strip(),
             language=language,
             ui_mode=ui_mode,
+            theme=theme,
             enabled_types=enabled,
             fuzzy_threshold=threshold,
             github_token=_safe_str(data.get("github_token"), ""),

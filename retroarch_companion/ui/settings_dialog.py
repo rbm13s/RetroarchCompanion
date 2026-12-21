@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PyQt6.QtWidgets import (
+    QApplication,
     QDialog,
     QDoubleSpinBox,
     QFileDialog,
@@ -29,6 +30,7 @@ from ..steamgriddb_client import SteamGridDBClient
 from .icons import fa_icon
 from .qt_utils import configure_resizable_table, confirm_destructive
 from .searchable_combo import SearchableComboBox
+from .style import apply_app_theme, muted_text_hex
 
 
 class SettingsDialog(QDialog):
@@ -49,7 +51,9 @@ class SettingsDialog(QDialog):
         self.sgdb_client = sgdb_client
         self.cache_cleared = False
         self.language_changed = False
+        self.theme_changed = False
         self._initial_language = config.language
+        self._initial_theme = config.theme
         self.setWindowTitle(tr("Настройки — {app_name}", app_name=APP_NAME))
         self.setWindowIcon(fa_icon("gear", "primary"))
         self.resize(720, 680)
@@ -80,6 +84,12 @@ class SettingsDialog(QDialog):
         self.ui_mode_combo.addItem(tr("Простой (базовые функции)"), "simple")
         self.ui_mode_combo.addItem(tr("Pro (все инструменты и вкладки)"), "pro")
         form.addRow(tr("Режим интерфейса:"), self.ui_mode_combo)
+
+        self.theme_combo = SearchableComboBox()
+        self.theme_combo.addItem(tr("Авто (как в системе)"), "auto")
+        self.theme_combo.addItem(tr("Светлая"), "light")
+        self.theme_combo.addItem(tr("Тёмная"), "dark")
+        form.addRow(tr("Тема оформления:"), self.theme_combo)
 
         self.threshold_spin = QDoubleSpinBox()
         self.threshold_spin.setRange(0.50, 1.00)
@@ -170,7 +180,7 @@ class SettingsDialog(QDialog):
             )
         )
         ss_hint.setWordWrap(True)
-        ss_hint.setStyleSheet("color: #aaa; font-size: 11px;")
+        ss_hint.setStyleSheet(f"color: {muted_text_hex()}; font-size: 11px;")
         ss_layout.addWidget(ss_hint)
         ss_group.setVisible(False)
         root.addWidget(ss_group)
@@ -198,7 +208,7 @@ class SettingsDialog(QDialog):
             )
         )
         sgdb_hint.setWordWrap(True)
-        sgdb_hint.setStyleSheet("color: #aaa; font-size: 11px;")
+        sgdb_hint.setStyleSheet(f"color: {muted_text_hex()}; font-size: 11px;")
         sgdb_layout.addWidget(sgdb_hint)
         root.addWidget(sgdb_group)
 
@@ -265,6 +275,8 @@ class SettingsDialog(QDialog):
         self.lang_combo.setCurrentIndex(lang_idx if lang_idx >= 0 else 0)
         mode_idx = self.ui_mode_combo.findData(self.config.ui_mode)
         self.ui_mode_combo.setCurrentIndex(mode_idx if mode_idx >= 0 else 0)
+        theme_idx = self.theme_combo.findData(self.config.theme)
+        self.theme_combo.setCurrentIndex(theme_idx if theme_idx >= 0 else 0)
         self.threshold_spin.setValue(self.config.fuzzy_threshold)
         self.workers_spin.setValue(self.config.download_workers)
         source_idx = self.source_combo.findData(self.config.thumbnail_source)
@@ -336,7 +348,11 @@ class SettingsDialog(QDialog):
         self.language_changed = new_lang != self._initial_language
         self.config.language = new_lang
         self.config.ui_mode = str(self.ui_mode_combo.currentData() or "pro")
+        new_theme = str(self.theme_combo.currentData() or "auto")
+        self.theme_changed = new_theme != self._initial_theme
+        self.config.theme = new_theme
         set_language(new_lang)
+        apply_app_theme(QApplication.instance(), new_theme)
 
         self.config.fuzzy_threshold = float(self.threshold_spin.value())
         self.config.download_workers = int(self.workers_spin.value())

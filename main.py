@@ -45,9 +45,8 @@ def main() -> int:
     _configure_logging()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-    apply_app_style(app, set_fusion=True)
-
     cfg = AppConfig.load()
+    apply_app_style(app, set_fusion=True, theme=cfg.theme)
     set_language(cfg.language)
 
     if not cfg.retroarch_dir.strip():

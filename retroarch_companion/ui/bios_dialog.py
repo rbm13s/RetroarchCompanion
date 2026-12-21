@@ -45,6 +45,7 @@ from .qt_utils import (
     stop_worker_safely,
 )
 from .searchable_combo import SearchableComboBox
+from .style import is_dark_theme, muted_text_hex
 
 
 class _BiosScanWorker(QThread):
@@ -196,7 +197,7 @@ class BiosDialog(QDialog):
         root.addLayout(filter_row)
 
         self.summary_lbl = QLabel(tr("Сканирование BIOS..."))
-        self.summary_lbl.setStyleSheet("color: #ccc;")
+        self.summary_lbl.setStyleSheet(f"color: {muted_text_hex()};")
         root.addWidget(self.summary_lbl)
 
         # Table
@@ -226,9 +227,14 @@ class BiosDialog(QDialog):
         self.detail_lbl = QLabel("—")
         self.detail_lbl.setWordWrap(True)
         self.detail_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.detail_lbl.setStyleSheet(
-            "background: #1b1b1b; border: 1px solid #3c3c3c; border-radius: 4px; padding: 6px;"
-        )
+        if is_dark_theme():
+            self.detail_lbl.setStyleSheet(
+                "background: #1b1b1b; border: 1px solid #3c3c3c; border-radius: 4px; padding: 6px;"
+            )
+        else:
+            self.detail_lbl.setStyleSheet(
+                "background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;"
+            )
         root.addWidget(self.detail_lbl)
 
         # Action buttons
