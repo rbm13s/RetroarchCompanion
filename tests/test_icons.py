@@ -111,8 +111,8 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
         assert not win.windowIcon().isNull()
 
         # Mode tabs (Thumbnails, Overlays, Shaders, Playlists, Status)
-        assert win.mode_tabs.count() == 5
-        for idx in range(5):
+        assert win.mode_tabs.count() == 6
+        for idx in range(6):
             assert not win.mode_tabs.tabIcon(idx).isNull(), f"Missing icon on tab {idx}"
 
         # Top toolbar buttons
@@ -128,7 +128,7 @@ def test_main_window_and_panels_have_icons(qapp, tmp_path: Path):
             assert not btn.icon().isNull(), f"Missing icon on MainWindow.{btn_attr}"
 
         # Tools dropdown actions
-        for act_attr in ("act_profiles", "act_saves", "act_backup", "act_optimizer", "act_remaps", "act_cheats", "act_history"):
+        for act_attr in ("act_profiles", "act_saves", "act_backup", "act_optimizer", "act_cheats", "act_history"):
             act = getattr(win, act_attr)
             assert not act.icon().isNull(), f"Missing icon on MainWindow.{act_attr}"
 
@@ -166,7 +166,6 @@ def test_dialogs_have_window_and_action_icons(qapp, tmp_path: Path):
     from retroarch_companion.ui.disk_stats_dialog import DiskStatsDialog
     from retroarch_companion.ui.optimizer_dialog import OptimizerDialog
     from retroarch_companion.ui.profiles_dialog import ProfilesDialog
-    from retroarch_companion.ui.remap_dialog import RemapDialog
     from retroarch_companion.ui.report_dialog import ReportDialog
     from retroarch_companion.ui.saves_dialog import SavesDialog
     from retroarch_companion.ui.settings_dialog import SettingsDialog
@@ -179,7 +178,6 @@ def test_dialogs_have_window_and_action_icons(qapp, tmp_path: Path):
         BiosDialog(ra_dir, []),
         SavesDialog(cfg),
         OptimizerDialog(ra_dir, []),
-        RemapDialog(ra_dir, []),
         CheatDialog(ra_dir),
         ProfilesDialog(cfg),
         DiskStatsDialog([], {}, None),

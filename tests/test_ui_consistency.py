@@ -223,7 +223,6 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
     from retroarch_companion.ui.disk_stats_dialog import DiskStatsDialog
     from retroarch_companion.ui.optimizer_dialog import OptimizerDialog
     from retroarch_companion.ui.profiles_dialog import ProfilesDialog
-    from retroarch_companion.ui.remap_dialog import RemapDialog
     from retroarch_companion.ui.report_dialog import ReportDialog
     from retroarch_companion.ui.saves_dialog import SavesDialog
     from retroarch_companion.ui.settings_dialog import SettingsDialog
@@ -237,7 +236,6 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
         BiosDialog(ra_dir, []),
         SavesDialog(cfg),
         OptimizerDialog(ra_dir, []),
-        RemapDialog(ra_dir, []),
         CheatDialog(ra_dir),
         ProfilesDialog(cfg),
         DiskStatsDialog([], {}, None),
@@ -248,7 +246,7 @@ def test_all_tables_in_main_window_and_dialogs_support_excel_resize(qapp, tmp_pa
     ]
     try:
         main_tables = win.findChildren(QTableWidget)
-        assert len(main_tables) == 5
+        assert len(main_tables) == 6
         for tbl in main_tables:
             _assert_table_excel_resizable(tbl)
 
@@ -418,7 +416,6 @@ def test_all_comboboxes_in_main_window_and_dialogs_are_searchable(qapp, tmp_path
     from retroarch_companion.ui.cheat_dialog import CheatDialog
     from retroarch_companion.ui.cleanup_dialog import CleanupDialog
     from retroarch_companion.ui.profiles_dialog import ProfilesDialog
-    from retroarch_companion.ui.remap_dialog import RemapDialog
     from retroarch_companion.ui.report_dialog import ReportDialog
     from retroarch_companion.ui.saves_dialog import SavesDialog
     from retroarch_companion.ui.searchable_combo import SearchableComboBox
@@ -434,7 +431,6 @@ def test_all_comboboxes_in_main_window_and_dialogs_are_searchable(qapp, tmp_path
         CheatDialog(ra_dir),
         CleanupDialog(ra_dir, []),
         ProfilesDialog(cfg),
-        RemapDialog(ra_dir, []),
         ReportDialog([], []),
         SavesDialog(cfg),
         SettingsDialog(cfg, LibretroClient()),

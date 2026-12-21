@@ -47,7 +47,6 @@ from retroarch_companion.storage_optimizer import (
 )
 from retroarch_companion.ui.cheat_dialog import CheatDialog
 from retroarch_companion.ui.optimizer_dialog import OptimizerDialog
-from retroarch_companion.ui.remap_dialog import RemapDialog
 
 _QAPP: QApplication | None = None
 _CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
@@ -205,7 +204,6 @@ def test_optimizer_remap_and_cheat_dialogs_english_ui(tmp_path: Path) -> None:
         set_language("en")
         dlgs = [
             OptimizerDialog(ra, []),
-            RemapDialog(ra, []),
             CheatDialog(ra, cheats_client=LibretroCheatsClient(cache_dir=tmp_path / "c")),
         ]
         try:

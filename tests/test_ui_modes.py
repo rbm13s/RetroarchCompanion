@@ -88,7 +88,6 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.btn_bios.isHidden() is False
         assert win.act_ra_config.isVisible() is False
         assert win.act_optimizer.isVisible() is False
-        assert win.act_remaps.isVisible() is False
         assert win.act_history.isVisible() is False
         assert win.act_profiles.isVisible() is True
         assert win.act_saves.isVisible() is True
@@ -104,6 +103,10 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.overlay_panel.log_group.isHidden() is True
         assert win.shader_panel.btn_edit_raw.isHidden() is True
         assert win.shader_panel.btn_auto_recommend.isHidden() is False
+        assert win.remap_panel.core_combo.isHidden() is True
+        assert win.remap_panel.filter_combo.isHidden() is True
+        assert win.remap_panel.btn_open_dir.isHidden() is True
+        assert win.remap_panel.device_type_combo.isHidden() is True
 
         # Toggle to Pro live
         win.btn_ui_mode.setChecked(True)
@@ -114,7 +117,6 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.btn_cleanup.isHidden() is False
         assert win.act_ra_config.isVisible() is True
         assert win.act_optimizer.isVisible() is True
-        assert win.act_remaps.isVisible() is True
         assert win.act_history.isVisible() is True
         assert win.btn_disk_stats.isHidden() is False
         assert win.info_group.isHidden() is False
@@ -125,6 +127,10 @@ def test_main_window_simple_and_pro_mode_visibility(tmp_path: Path) -> None:
         assert win.overlay_panel.info_box.isHidden() is False
         assert win.overlay_panel.log_group.isHidden() is False
         assert win.shader_panel.btn_edit_raw.isHidden() is False
+        assert win.remap_panel.core_combo.isHidden() is False
+        assert win.remap_panel.filter_combo.isHidden() is False
+        assert win.remap_panel.btn_open_dir.isHidden() is False
+        assert win.remap_panel.device_type_combo.isHidden() is False
 
         # Switch back to Simple while on Playlists -> jumps to tab 0
         win.mode_tabs.setCurrentIndex(3)
