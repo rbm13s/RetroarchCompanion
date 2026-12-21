@@ -1,144 +1,144 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.munia.io/namespaces/munia" xmlns:ns2="http://www.openswatchbook.org/uri/2009/osb" xmlns:ns3="http://www.w3.org/1999/xlink" style="overflow:visible" id="svg3336" xml:space="preserve" enable-background="new 0 0 6200 3000" overflow="visible" viewBox="0 0 1280.0016 900" height="900" width="1280" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.munia.io/namespaces/munia" xmlns:ns2="http://www.openswatchbook.org/uri/2009/osb" xmlns:ns3="http://www.w3.org/1999/xlink" style="overflow:visible" id="svg3336" xml:space="preserve" enable-background="new 0 0 6200 3000" overflow="visible" viewBox="0 0 1280.0016 900" height="900" width="1280" version="1.1">
 	<ns1:info ns1:device-type="NGC" ns1:skin-name="Gamecube" />
-	<ns0:defs id="Definitions">
-		<ns0:linearGradient id="linearGradient4352">
-			<ns0:stop style="stop-color:#ffffff;stop-opacity:1;" offset="0" id="stop4354" />
-			<ns0:stop id="stop4356" offset="0.56493509" style="stop-color:#ff0000;stop-opacity:1" />
-			<ns0:stop style="stop-color:#ffffff;stop-opacity:0;" offset="1" id="stop4358" />
-		</ns0:linearGradient>
-		<ns0:linearGradient id="linearGradient4332">
-			<ns0:stop id="stop4334" offset="0" style="stop-color:#ffffff;stop-opacity:1;" />
-			<ns0:stop style="stop-color:#ffffff;stop-opacity:1;" offset="0.56493509" id="stop4342" />
-			<ns0:stop id="stop4336" offset="1" style="stop-color:#ffffff;stop-opacity:0;" />
-		</ns0:linearGradient>
-		<ns0:linearGradient ns2:paint="solid" id="linearGradient5389">
-			<ns0:stop id="stop5391" offset="0" style="stop-color:#adadad;stop-opacity:1;" />
-		</ns0:linearGradient>
-		<ns0:linearGradient id="linearGradient5053">
-			<ns0:stop style="stop-color:#f4e000;stop-opacity:1;" offset="0" id="stop5067" />
-			<ns0:stop id="stop5071" offset="0.78400195" style="stop-color:#f3ce00;stop-opacity:1;" />
-			<ns0:stop id="stop5057" offset="1" style="stop-color:#9f8a00;stop-opacity:1;" />
-		</ns0:linearGradient>
-		<ns0:linearGradient id="linearGradient4983">
-			<ns0:stop id="stop4985" offset="0" style="stop-color:#bebebe;stop-opacity:1;" />
-			<ns0:stop style="stop-color:#bebebe;stop-opacity:1;" offset="0.84963471" id="stop5073" />
-			<ns0:stop id="stop4987" offset="1" style="stop-color:#8c8c8c;stop-opacity:1;" />
-		</ns0:linearGradient>
-		<ns0:clipPath id="clipPath4932" clipPathUnits="userSpaceOnUse">
-			</ns0:clipPath>
-		<ns0:radialGradient gradientTransform="matrix(0.3030687,-0.00106781,0.00107464,0.30500669,2264.6688,1028.169)" gradientUnits="userSpaceOnUse" r="312.34573" fy="1978.5247" fx="3826.7214" cy="1978.5247" cx="3826.7214" id="radialGradient5069" ns3:href="#linearGradient5053" />
-		<ns0:radialGradient gradientTransform="matrix(0.29978381,0,0,0.29547152,2218.4188,1000.1088)" gradientUnits="userSpaceOnUse" r="335.72256" fy="1138.9347" fx="2055.9646" cy="1138.9347" cx="2055.9646" id="radialGradient5081" ns3:href="#linearGradient4983" />
-		<ns0:clipPath id="clipPath4342" clipPathUnits="userSpaceOnUse">
-			</ns0:clipPath>
-		<ns0:radialGradient gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,0.95203092,0,35.377591)" r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" id="radialGradient4340" ns3:href="#linearGradient4332" />
-		<ns0:radialGradient gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.87185404,0,0,0.85369767,-956.74193,32.68609)" r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" id="radialGradient4340-6" ns3:href="#linearGradient4352" />
-		<ns0:radialGradient r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" gradientTransform="matrix(1,0,0,0.95203092,0,35.377591)" gradientUnits="userSpaceOnUse" id="radialGradient4371" ns3:href="#linearGradient4352" />
-	</ns0:defs>
-	<ns0:g transform="translate(-2584.32,-1003.28)" style="display:inline;opacity:0.93" id="Shoulder Buttons">
-		<ns0:g transform="matrix(0.335723,0,0,0.333411,2141.84,944.656)" ns1:offset-scale="0.4" ns1:z-index="-2" ns1:trigger-axis="2" ns1:trigger-id="0" id="L">
-			<ns0:ellipse style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3348" ry="410.274" rx="381.555" cy="646" cx="2016" />
-			<ns0:text transform="scale(0.738376,1.35432)" id="text4368" y="312.344" x="2550.94" style="font-style:normal;font-weight:normal;font-size:64.930603px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4370" y="312.344" x="2550.94">
-					<ns0:tspan id="tspan4372" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="312.344" x="2550.94">L</ns0:tspan>
-					<ns0:tspan id="tspan4374" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="312.344" x="2637.68" dx="0" />
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		<ns0:g transform="matrix(0.335723,0,0,0.333411,2141.84,944.656)" ns1:offset-scale="0.4" ns1:z-index="-2" ns1:trigger-axis="5" ns1:trigger-id="1" id="R">
-			<ns0:ellipse style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3363" ry="410.274" rx="381.555" cy="647" cx="4444" />
-			<ns0:text transform="scale(0.738376,1.35432)" id="text4360" y="299.053" x="6059.75" style="font-style:normal;font-weight:normal;font-size:64.930603px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4362" y="299.053" x="6059.75">
-					<ns0:tspan id="tspan4364" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="299.053" x="6059.75">R</ns0:tspan>
-					<ns0:tspan id="tspan4366" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="299.053" x="6160.7" dx="0" />
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		</ns0:g>
-	<ns0:g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Z Button">
-		<ns0:path style="fill:#5600ae;stroke:#490094;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 3774.3828,1147.8008 c -2.9729,-6.5468 -45.8967,-35.4082 -101.6573,-50.3699 -55.7606,-14.9619 -144.888,-24.4877 -152.8221,-21.4777 -7.9342,3.0101 -6.7172,30.9905 -6.7172,30.9905 l 245.2619,76.2474 c 0,0 18.9075,-28.8434 15.9347,-35.3903 z" ns1:z-index="-1" ns1:button-state="released" ns1:button-id="5" id="Z" />
-		</ns0:g>
-	<ns0:g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Controller">
-		<ns0:path style="fill:#62499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Center" d="m 3225.5528,1012.005 c -257.8323,0 -504.9275,129.3634 -504.9275,129.3634 l 154.4326,463.4406 c 0,0 65.463,-152.493 350.4949,-152.493 261.82,0 347.8091,145.8248 347.8091,145.8248 l 146.3752,-459.4397 c 0,0 -241.7132,-126.6961 -494.1843,-126.6961 z" />
-		<ns0:path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Left Handle" d="m 2607.7777,1288.9799 c -9.7158,40.3563 -25.5045,256.5517 -19.4319,370.4144 6.0725,113.8627 17.0029,229.1671 89.873,236.3737 72.8703,7.2064 77.7283,-86.4784 86.2301,-121.0693 8.5011,-34.5913 52.2238,-232.0497 52.2238,-232.0497 0,0 -199.1788,-294.0258 -208.895,-253.6691 z" />
-		<ns0:path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Right Handle" d="m 3840.3456,1290.3136 c -9.9535,-40.3567 -214.006,253.669 -214.006,253.669 0,0 44.7919,197.4583 53.5015,232.0494 8.7093,34.5913 13.6868,128.276 88.3399,121.0697 74.653,-7.2067 85.8514,-122.5107 92.072,-236.3737 6.2213,-113.8627 -9.9538,-330.0582 -19.9074,-370.4144 z" />
-		<ns0:path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Left Platform" d="m 3163.7797,1557.4647 c -37.291,-62.4051 -62.2957,-65.0244 -87.2879,-105.3578 -32.2295,-52.012 -0.5037,-167.573 -64.4589,-253.3919 -57.6634,-77.3763 -191.716,-124.3981 -308.8652,-46.6775 -121.6328,80.695 -122.2031,222.7182 -57.7444,318.7405 63.2244,94.1834 145.917,85.8542 190.6908,133.3641 36.399,38.6237 37.5492,88.0678 65.8016,118.6942 51.9697,56.3364 134.3729,80.721 216.2057,22.672 75.202,-53.3458 70.001,-147.3068 45.6583,-188.0436 z" />
-		<ns0:path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Right Platform" d="m 3744.2449,1152.0375 c -117.1493,-77.7206 -251.2017,-30.6988 -308.8652,46.6775 -63.9553,85.8189 -32.2294,201.3799 -64.4589,253.3919 -24.9925,40.3334 -49.9972,42.9527 -87.2879,105.3578 -24.3426,40.7368 -29.5437,134.6978 45.6583,188.0436 81.8328,58.049 164.2361,33.6644 216.2057,-22.672 28.2524,-30.6264 29.4026,-80.0705 65.8017,-118.6942 44.7737,-47.5099 127.466,-39.1807 190.6907,-133.3641 64.4588,-96.0223 63.8884,-238.0455 -57.7444,-318.7405 z" />
-		<ns0:ellipse cx="2834.7581" cy="1337.4073" rx="155.49484" ry="152.84772" id="Control Stick Housing" style="fill:#674da5;fill-opacity:1;stroke:#543f88;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-		<ns0:ellipse cx="3023.6013" cy="1625.7736" rx="104.82884" ry="103.04419" id="D-Pad Housing" style="fill:#56418c;fill-opacity:1;stroke:#46346f;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-		<ns0:ellipse cx="3620.1711" cy="1337.4073" rx="155.49484" ry="152.84772" id="Button Housing" style="fill:#674da5;fill-opacity:1;stroke:#543f88;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-		<ns0:text transform="scale(0.8009806,1.2484697)" id="text4298" y="1058.4963" x="4110.917" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:26.49464226px;line-height:125%;font-family:Arial;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#3a2b5c;fill-opacity:1;stroke:none;stroke-width:0.33456481px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-			<ns0:tspan style="stroke-width:0.33456481px" id="tspan4300" y="1058.4963" x="4020.4758">
-				<ns0:tspan id="tspan4302" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-family:Arial;text-align:center;text-anchor:middle;fill-opacity:1;stroke-width:0.33456481px" y="1058.4963" x="4020.4758">START/PAUSE</ns0:tspan>
-			</ns0:tspan>
-		</ns0:text>
+	<defs id="Definitions">
+		<linearGradient id="linearGradient4352">
+			<stop style="stop-color:#ffffff;stop-opacity:1;" offset="0" id="stop4354" />
+			<stop id="stop4356" offset="0.56493509" style="stop-color:#ff0000;stop-opacity:1" />
+			<stop style="stop-color:#ffffff;stop-opacity:0;" offset="1" id="stop4358" />
+		</linearGradient>
+		<linearGradient id="linearGradient4332">
+			<stop id="stop4334" offset="0" style="stop-color:#ffffff;stop-opacity:1;" />
+			<stop style="stop-color:#ffffff;stop-opacity:1;" offset="0.56493509" id="stop4342" />
+			<stop id="stop4336" offset="1" style="stop-color:#ffffff;stop-opacity:0;" />
+		</linearGradient>
+		<linearGradient ns2:paint="solid" id="linearGradient5389">
+			<stop id="stop5391" offset="0" style="stop-color:#adadad;stop-opacity:1;" />
+		</linearGradient>
+		<linearGradient id="linearGradient5053">
+			<stop style="stop-color:#f4e000;stop-opacity:1;" offset="0" id="stop5067" />
+			<stop id="stop5071" offset="0.78400195" style="stop-color:#f3ce00;stop-opacity:1;" />
+			<stop id="stop5057" offset="1" style="stop-color:#9f8a00;stop-opacity:1;" />
+		</linearGradient>
+		<linearGradient id="linearGradient4983">
+			<stop id="stop4985" offset="0" style="stop-color:#bebebe;stop-opacity:1;" />
+			<stop style="stop-color:#bebebe;stop-opacity:1;" offset="0.84963471" id="stop5073" />
+			<stop id="stop4987" offset="1" style="stop-color:#8c8c8c;stop-opacity:1;" />
+		</linearGradient>
+		<clipPath id="clipPath4932" clipPathUnits="userSpaceOnUse">
+			</clipPath>
+		<radialGradient gradientTransform="matrix(0.3030687,-0.00106781,0.00107464,0.30500669,2264.6688,1028.169)" gradientUnits="userSpaceOnUse" r="312.34573" fy="1978.5247" fx="3826.7214" cy="1978.5247" cx="3826.7214" id="radialGradient5069" ns3:href="#linearGradient5053" />
+		<radialGradient gradientTransform="matrix(0.29978381,0,0,0.29547152,2218.4188,1000.1088)" gradientUnits="userSpaceOnUse" r="335.72256" fy="1138.9347" fx="2055.9646" cy="1138.9347" cx="2055.9646" id="radialGradient5081" ns3:href="#linearGradient4983" />
+		<clipPath id="clipPath4342" clipPathUnits="userSpaceOnUse">
+			</clipPath>
+		<radialGradient gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,0.95203092,0,35.377591)" r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" id="radialGradient4340" ns3:href="#linearGradient4332" />
+		<radialGradient gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.87185404,0,0,0.85369767,-956.74193,32.68609)" r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" id="radialGradient4340-6" ns3:href="#linearGradient4352" />
+		<radialGradient r="545.48181" fy="737.50824" fx="3130.4919" cy="737.50824" cx="3130.4919" gradientTransform="matrix(1,0,0,0.95203092,0,35.377591)" gradientUnits="userSpaceOnUse" id="radialGradient4371" ns3:href="#linearGradient4352" />
+	</defs>
+	<g transform="translate(-2584.32,-1003.28)" style="display:inline;opacity:0.93" id="Shoulder Buttons">
+		<g transform="matrix(0.335723,0,0,0.333411,2141.84,944.656)" ns1:offset-scale="0.4" ns1:z-index="-2" ns1:trigger-axis="2" ns1:trigger-id="0" id="L">
+			<ellipse style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3348" ry="410.274" rx="381.555" cy="646" cx="2016" />
+			<text transform="scale(0.738376,1.35432)" id="text4368" y="312.344" x="2550.94" style="font-style:normal;font-weight:normal;font-size:64.930603px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4370" y="312.344" x="2550.94">
+					<tspan id="tspan4372" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="312.344" x="2550.94">L</tspan>
+					<tspan id="tspan4374" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="312.344" x="2637.68" dx="0" />
+				</tspan>
+			</text>
+		</g>
+		<g transform="matrix(0.335723,0,0,0.333411,2141.84,944.656)" ns1:offset-scale="0.4" ns1:z-index="-2" ns1:trigger-axis="5" ns1:trigger-id="1" id="R">
+			<ellipse style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3363" ry="410.274" rx="381.555" cy="647" cx="4444" />
+			<text transform="scale(0.738376,1.35432)" id="text4360" y="299.053" x="6059.75" style="font-style:normal;font-weight:normal;font-size:64.930603px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4362" y="299.053" x="6059.75">
+					<tspan id="tspan4364" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="299.053" x="6059.75">R</tspan>
+					<tspan id="tspan4366" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.861206px;font-family:'arial black';fill:#969696;fill-opacity:1" y="299.053" x="6160.7" dx="0" />
+				</tspan>
+			</text>
+		</g>
+		</g>
+	<g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Z Button">
+		<path style="fill:#5600ae;stroke:#490094;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 3774.3828,1147.8008 c -2.9729,-6.5468 -45.8967,-35.4082 -101.6573,-50.3699 -55.7606,-14.9619 -144.888,-24.4877 -152.8221,-21.4777 -7.9342,3.0101 -6.7172,30.9905 -6.7172,30.9905 l 245.2619,76.2474 c 0,0 18.9075,-28.8434 15.9347,-35.3903 z" ns1:z-index="-1" ns1:button-state="released" ns1:button-id="5" id="Z" />
+		</g>
+	<g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Controller">
+		<path style="fill:#62499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Center" d="m 3225.5528,1012.005 c -257.8323,0 -504.9275,129.3634 -504.9275,129.3634 l 154.4326,463.4406 c 0,0 65.463,-152.493 350.4949,-152.493 261.82,0 347.8091,145.8248 347.8091,145.8248 l 146.3752,-459.4397 c 0,0 -241.7132,-126.6961 -494.1843,-126.6961 z" />
+		<path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Left Handle" d="m 2607.7777,1288.9799 c -9.7158,40.3563 -25.5045,256.5517 -19.4319,370.4144 6.0725,113.8627 17.0029,229.1671 89.873,236.3737 72.8703,7.2064 77.7283,-86.4784 86.2301,-121.0693 8.5011,-34.5913 52.2238,-232.0497 52.2238,-232.0497 0,0 -199.1788,-294.0258 -208.895,-253.6691 z" />
+		<path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Right Handle" d="m 3840.3456,1290.3136 c -9.9535,-40.3567 -214.006,253.669 -214.006,253.669 0,0 44.7919,197.4583 53.5015,232.0494 8.7093,34.5913 13.6868,128.276 88.3399,121.0697 74.653,-7.2067 85.8514,-122.5107 92.072,-236.3737 6.2213,-113.8627 -9.9538,-330.0582 -19.9074,-370.4144 z" />
+		<path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Left Platform" d="m 3163.7797,1557.4647 c -37.291,-62.4051 -62.2957,-65.0244 -87.2879,-105.3578 -32.2295,-52.012 -0.5037,-167.573 -64.4589,-253.3919 -57.6634,-77.3763 -191.716,-124.3981 -308.8652,-46.6775 -121.6328,80.695 -122.2031,222.7182 -57.7444,318.7405 63.2244,94.1834 145.917,85.8542 190.6908,133.3641 36.399,38.6237 37.5492,88.0678 65.8016,118.6942 51.9697,56.3364 134.3729,80.721 216.2057,22.672 75.202,-53.3458 70.001,-147.3068 45.6583,-188.0436 z" />
+		<path style="fill:#60499d;fill-opacity:1;stroke:#000000;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Right Platform" d="m 3744.2449,1152.0375 c -117.1493,-77.7206 -251.2017,-30.6988 -308.8652,46.6775 -63.9553,85.8189 -32.2294,201.3799 -64.4589,253.3919 -24.9925,40.3334 -49.9972,42.9527 -87.2879,105.3578 -24.3426,40.7368 -29.5437,134.6978 45.6583,188.0436 81.8328,58.049 164.2361,33.6644 216.2057,-22.672 28.2524,-30.6264 29.4026,-80.0705 65.8017,-118.6942 44.7737,-47.5099 127.466,-39.1807 190.6907,-133.3641 64.4588,-96.0223 63.8884,-238.0455 -57.7444,-318.7405 z" />
+		<ellipse cx="2834.7581" cy="1337.4073" rx="155.49484" ry="152.84772" id="Control Stick Housing" style="fill:#674da5;fill-opacity:1;stroke:#543f88;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+		<ellipse cx="3023.6013" cy="1625.7736" rx="104.82884" ry="103.04419" id="D-Pad Housing" style="fill:#56418c;fill-opacity:1;stroke:#46346f;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+		<ellipse cx="3620.1711" cy="1337.4073" rx="155.49484" ry="152.84772" id="Button Housing" style="fill:#674da5;fill-opacity:1;stroke:#543f88;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+		<text transform="scale(0.8009806,1.2484697)" id="text4298" y="1058.4963" x="4110.917" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:26.49464226px;line-height:125%;font-family:Arial;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#3a2b5c;fill-opacity:1;stroke:none;stroke-width:0.33456481px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+			<tspan style="stroke-width:0.33456481px" id="tspan4300" y="1058.4963" x="4020.4758">
+				<tspan id="tspan4302" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-family:Arial;text-align:center;text-anchor:middle;fill-opacity:1;stroke-width:0.33456481px" y="1058.4963" x="4020.4758">START/PAUSE</tspan>
+			</tspan>
+		</text>
 
-		<ns0:flowRoot style="font-style:normal;font-weight:normal;font-size:40px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" id="flowRoot4348" xml:space="preserve">
-			<ns0:flowRegion id="flowRegion4350">
-				</ns0:flowRegion>
-			<ns0:flowPara id="flowPara4354" />
-		</ns0:flowRoot>
-	</ns0:g>
-	<ns0:g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Stick Bases">
-		<ns0:path transform="matrix(1.0000145,0,0,0.9931262,-0.04681944,9.9635475)" style="fill:url(#radialGradient5081);fill-opacity:1;stroke:#655f73;stroke-width:5.17218828;stroke-opacity:1" d="m 2834.76,1446.54 -77.71,-32.19 -32.2,-77.72 32.2,-77.72 77.71,-32.19 77.72,32.19 32.19,77.72 -32.19,77.72 z" id="Control Stick Base" />
-		<ns0:path transform="matrix(1.0000145,0,0,0.9931262,-0.04681944,9.9635475)" style="fill:url(#radialGradient5069);fill-opacity:1;stroke:#543f88;stroke-width:4.81218433;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 3426.55,1729.8 -72.3,-29.95 -29.95,-72.3 29.95,-72.31 72.3,-29.95 72.31,29.95 29.95,72.31 -29.95,72.3 z" id="C-Stick Base" />
-	</ns0:g>
-	<ns0:g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Sticks">
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2144.732,957.18124)" ns1:offset-scale="0.6" ns1:axis-v="1" ns1:axis-h="0" ns1:stick-id="0" id="Control Stick">
-			<ns0:ellipse style="fill:#eeeeee;stroke:#6a6a6a;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3475" ry="238.42455" rx="248.07381" cy="1140.4144" cx="2055.343" />
-			<ns0:ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3485" ry="199.39655" rx="211.16457" cy="1141.4341" cx="2053.6677" />
-			<ns0:ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3495" ry="123.92943" rx="131.24287" cy="1147.0046" cx="2053.4849" />
-			<ns0:ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3505" ry="42.111355" rx="44.596466" cy="1146.9158" cx="2055.7612" />
-		</ns0:g>
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2142.7524,967.50301)" ns1:offset-scale="0.6" ns1:axis-h="3" ns1:axis-v="4" ns1:stick-id="1" id="C-Stick">
-			<ns0:circle style="fill:#f5ba00;fill-opacity:1;stroke:#c98b00;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="circle3526" r="144" cy="1976" cx="3824" />
-			<ns0:ellipse transform="translate(-0.6122751,4.4577637)" clip-path="url(#clipPath4932)" ry="47.878845" rx="42.84795" cy="1971.5422" cx="3840.7258" id="path4902" style="fill:none;fill-opacity:1;stroke:#ad7800;stroke-width:22.8156929;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-		</ns0:g>
-	</ns0:g>
-	<ns0:g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Face Buttons">
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="0" id="A">
-			<ns0:circle style="fill:#00bc8e;stroke:#005741;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="A Button" r="224" cy="1104" cx="4408" />
-			<ns0:text transform="scale(0.73837619,1.3543232)" id="text4304" y="861.646" x="5919.1294" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#008866;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4306" y="861.646" x="5919.1294">
-					<ns0:tspan id="tspan4308" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#008866;fill-opacity:1" y="861.646" x="5919.1294">A</ns0:tspan>
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="1" id="B">
-			<ns0:circle style="fill:#e70909;fill-opacity:1;stroke:#7d1010;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="B Button" r="130" cy="1336" cx="3968" />
-			<ns0:text transform="scale(0.74668267,1.339257)" id="text4310" y="1044.7511" x="5260.8413" style="font-style:normal;font-weight:normal;font-size:65.91461182px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#b80707;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4312" y="1044.7511" x="5260.8413">
-					<ns0:tspan id="tspan4314" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:131.82922363px;font-family:'Arial Black';fill:#b80707;fill-opacity:1" y="1044.7511" x="5260.8413">B</ns0:tspan>
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="3" id="Y">
-			<ns0:path style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Y Button" d="m 4487.297,672.681 c -8.889,-112.396 -236.646,-62.308 -273.91,-45.485 -37.264,16.823 -207.073,96.898 -134.669,194.161 83.202,86.025 136.636,-11.178 211.14,-46.641 96.962,-37.559 200.876,15.784 197.439,-102.035 z" />
-			<ns0:text transform="scale(0.73837619,1.3543232)" id="text4328" y="564.57025" x="5724.7109" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4330" y="564.57025" x="5724.7109">
-					<ns0:tspan id="tspan4332" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="564.57025" x="5724.7109">Y</ns0:tspan>
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="2" id="X">
-			<ns0:path style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="X Button" d="m 4897.257,913.106 c -16.822,-37.264 -96.897,-207.073 -194.161,-134.67 -86.025,83.202 11.178,136.636 46.641,211.141 37.56,96.962 -15.783,200.876 102.035,197.438 112.396,-8.888 62.308,-236.645 45.485,-273.909 z" />
-			<ns0:text transform="scale(0.73837619,1.3543232)" id="text4334" y="769.36322" x="6486.3252" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
-				<ns0:tspan id="tspan4336" y="769.36322" x="6486.3252">
-					<ns0:tspan id="tspan4338" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="769.36322" x="6486.3252">X</ns0:tspan>
-					<ns0:tspan id="tspan4340" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="769.36322" x="6587.272" dx="0" />
-				</ns0:tspan>
-			</ns0:text>
-		</ns0:g>
-		<ns0:g transform="matrix(0.33572305,0,0,0.33341052,2142.1763,966.04462)" id="D-Pad">
-			<ns0:g id="Base">
-				<ns0:path id="rect5692" d="m 2573.2885,1738.2656 c -11.1484,0 -20.123,8.9746 -20.123,20.1231 v 148.0527 h -148.0527 c -11.1485,0 -20.1231,8.9746 -20.1231,20.1231 v 104.3281 c 0,11.1484 8.9746,20.123 20.1231,20.123 h 148.0527 v 148.0528 c 0,11.1484 8.9746,20.123 20.123,20.123 h 104.3282 c 11.1484,0 20.123,-8.9746 20.123,-20.123 v -148.0528 h 148.0527 c 11.1485,0 20.1231,-8.9746 20.1231,-20.123 v -104.3281 c 0,-11.1485 -8.9746,-20.1231 -20.1231,-20.1231 h -148.0527 v -148.0527 c 0,-11.1485 -8.9746,-20.1231 -20.123,-20.1231 z" style="fill:#c8c8c8;fill-opacity:1;stroke:#7d7d7d;stroke-width:16.60231781;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-				<ns0:polygon points="2627.297,1780.071 2578.651,1862 2674.235,1862 " id="polygon3555" style="fill:#969696;fill-opacity:1" />
-				<ns0:polygon points="2627.297,2184.928 2674.235,2103 2578.651,2103 " id="polygon3560" style="fill:#969696;fill-opacity:1" />
-				<ns0:polygon transform="translate(0,-3.7815)" points="2505.953,1934.718 2424.024,1981.656 2505.953,2030.302 " id="polygon3565" style="fill:#969696;fill-opacity:1" />
-				<ns0:polygon points="2746.953,1934.718 2746.953,2030.302 2828.881,1981.656 " id="polygon3570" style="fill:#969696;fill-opacity:1" />
-				<ns0:circle cx="2626.9031" cy="1979.417" r="48.646999" id="circle3575" style="fill:#969696;fill-opacity:1" />
-			</ns0:g>
-			</ns0:g>
-		<ns0:ellipse ry="27.339663" rx="27.529291" style="fill:#c8c8c8;fill-opacity:1;stroke:#9a9a9a;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" cy="1381.1239" cx="3220.1677" ns1:button-state="released" ns1:button-id="4" id="Start" />
-		</ns0:g>
-</ns0:svg>
+		<flowRoot style="font-style:normal;font-weight:normal;font-size:40px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" id="flowRoot4348" xml:space="preserve">
+			<flowRegion id="flowRegion4350">
+				</flowRegion>
+			<flowPara id="flowPara4354" />
+		</flowRoot>
+	</g>
+	<g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Stick Bases">
+		<path transform="matrix(1.0000145,0,0,0.9931262,-0.04681944,9.9635475)" style="fill:url(#radialGradient5081);fill-opacity:1;stroke:#655f73;stroke-width:5.17218828;stroke-opacity:1" d="m 2834.76,1446.54 -77.71,-32.19 -32.2,-77.72 32.2,-77.72 77.71,-32.19 77.72,32.19 32.19,77.72 -32.19,77.72 z" id="Control Stick Base" />
+		<path transform="matrix(1.0000145,0,0,0.9931262,-0.04681944,9.9635475)" style="fill:url(#radialGradient5069);fill-opacity:1;stroke:#543f88;stroke-width:4.81218433;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 3426.55,1729.8 -72.3,-29.95 -29.95,-72.3 29.95,-72.31 72.3,-29.95 72.31,29.95 29.95,72.31 -29.95,72.3 z" id="C-Stick Base" />
+	</g>
+	<g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Sticks">
+		<g transform="matrix(0.33572305,0,0,0.33341052,2144.732,957.18124)" ns1:offset-scale="0.6" ns1:axis-v="1" ns1:axis-h="0" ns1:stick-id="0" id="Control Stick">
+			<ellipse style="fill:#eeeeee;stroke:#6a6a6a;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3475" ry="238.42455" rx="248.07381" cy="1140.4144" cx="2055.343" />
+			<ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3485" ry="199.39655" rx="211.16457" cy="1141.4341" cx="2053.6677" />
+			<ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3495" ry="123.92943" rx="131.24287" cy="1147.0046" cx="2053.4849" />
+			<ellipse style="fill:#eeeeee;stroke:#c9c9c9;stroke-width:16.94153214;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="ellipse3505" ry="42.111355" rx="44.596466" cy="1146.9158" cx="2055.7612" />
+		</g>
+		<g transform="matrix(0.33572305,0,0,0.33341052,2142.7524,967.50301)" ns1:offset-scale="0.6" ns1:axis-h="3" ns1:axis-v="4" ns1:stick-id="1" id="C-Stick">
+			<circle style="fill:#f5ba00;fill-opacity:1;stroke:#c98b00;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="circle3526" r="144" cy="1976" cx="3824" />
+			<ellipse transform="translate(-0.6122751,4.4577637)" clip-path="url(#clipPath4932)" ry="47.878845" rx="42.84795" cy="1971.5422" cx="3840.7258" id="path4902" style="fill:none;fill-opacity:1;stroke:#ad7800;stroke-width:22.8156929;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+		</g>
+	</g>
+	<g transform="translate(-2584.3154,-1003.2778)" style="display:inline" id="Face Buttons">
+		<g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="0" id="A">
+			<circle style="fill:#00bc8e;stroke:#005741;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="A Button" r="224" cy="1104" cx="4408" />
+			<text transform="scale(0.73837619,1.3543232)" id="text4304" y="861.646" x="5919.1294" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#008866;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4306" y="861.646" x="5919.1294">
+					<tspan id="tspan4308" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#008866;fill-opacity:1" y="861.646" x="5919.1294">A</tspan>
+				</tspan>
+			</text>
+		</g>
+		<g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="1" id="B">
+			<circle style="fill:#e70909;fill-opacity:1;stroke:#7d1010;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="B Button" r="130" cy="1336" cx="3968" />
+			<text transform="scale(0.74668267,1.339257)" id="text4310" y="1044.7511" x="5260.8413" style="font-style:normal;font-weight:normal;font-size:65.91461182px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#b80707;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4312" y="1044.7511" x="5260.8413">
+					<tspan id="tspan4314" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:131.82922363px;font-family:'Arial Black';fill:#b80707;fill-opacity:1" y="1044.7511" x="5260.8413">B</tspan>
+				</tspan>
+			</text>
+		</g>
+		<g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="3" id="Y">
+			<path style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="Y Button" d="m 4487.297,672.681 c -8.889,-112.396 -236.646,-62.308 -273.91,-45.485 -37.264,16.823 -207.073,96.898 -134.669,194.161 83.202,86.025 136.636,-11.178 211.14,-46.641 96.962,-37.559 200.876,15.784 197.439,-102.035 z" />
+			<text transform="scale(0.73837619,1.3543232)" id="text4328" y="564.57025" x="5724.7109" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4330" y="564.57025" x="5724.7109">
+					<tspan id="tspan4332" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="564.57025" x="5724.7109">Y</tspan>
+				</tspan>
+			</text>
+		</g>
+		<g transform="matrix(0.33572305,0,0,0.33341052,2141.8388,966.66125)" ns1:button-state="released" ns1:button-id="2" id="X">
+			<path style="fill:#c8c8c8;fill-opacity:1;stroke:#969696;stroke-width:16;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="X Button" d="m 4897.257,913.106 c -16.822,-37.264 -96.897,-207.073 -194.161,-134.67 -86.025,83.202 11.178,136.636 46.641,211.141 37.56,96.962 -15.783,200.876 102.035,197.438 112.396,-8.888 62.308,-236.645 45.485,-273.909 z" />
+			<text transform="scale(0.73837619,1.3543232)" id="text4334" y="769.36322" x="6486.3252" style="font-style:normal;font-weight:normal;font-size:64.93060303px;line-height:125%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#969696;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" xml:space="preserve">
+				<tspan id="tspan4336" y="769.36322" x="6486.3252">
+					<tspan id="tspan4338" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="769.36322" x="6486.3252">X</tspan>
+					<tspan id="tspan4340" style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:129.86120605px;font-family:'arial black';fill:#969696;fill-opacity:1" y="769.36322" x="6587.272" dx="0" />
+				</tspan>
+			</text>
+		</g>
+		<g transform="matrix(0.33572305,0,0,0.33341052,2142.1763,966.04462)" id="D-Pad">
+			<g id="Base">
+				<path id="rect5692" d="m 2573.2885,1738.2656 c -11.1484,0 -20.123,8.9746 -20.123,20.1231 v 148.0527 h -148.0527 c -11.1485,0 -20.1231,8.9746 -20.1231,20.1231 v 104.3281 c 0,11.1484 8.9746,20.123 20.1231,20.123 h 148.0527 v 148.0528 c 0,11.1484 8.9746,20.123 20.123,20.123 h 104.3282 c 11.1484,0 20.123,-8.9746 20.123,-20.123 v -148.0528 h 148.0527 c 11.1485,0 20.1231,-8.9746 20.1231,-20.123 v -104.3281 c 0,-11.1485 -8.9746,-20.1231 -20.1231,-20.1231 h -148.0527 v -148.0527 c 0,-11.1485 -8.9746,-20.1231 -20.123,-20.1231 z" style="fill:#c8c8c8;fill-opacity:1;stroke:#7d7d7d;stroke-width:16.60231781;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+				<polygon points="2627.297,1780.071 2578.651,1862 2674.235,1862 " id="polygon3555" style="fill:#969696;fill-opacity:1" />
+				<polygon points="2627.297,2184.928 2674.235,2103 2578.651,2103 " id="polygon3560" style="fill:#969696;fill-opacity:1" />
+				<polygon transform="translate(0,-3.7815)" points="2505.953,1934.718 2424.024,1981.656 2505.953,2030.302 " id="polygon3565" style="fill:#969696;fill-opacity:1" />
+				<polygon points="2746.953,1934.718 2746.953,2030.302 2828.881,1981.656 " id="polygon3570" style="fill:#969696;fill-opacity:1" />
+				<circle cx="2626.9031" cy="1979.417" r="48.646999" id="circle3575" style="fill:#969696;fill-opacity:1" />
+			</g>
+			</g>
+		<ellipse ry="27.339663" rx="27.529291" style="fill:#c8c8c8;fill-opacity:1;stroke:#9a9a9a;stroke-width:5.35303688;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" cy="1381.1239" cx="3220.1677" ns1:button-state="released" ns1:button-id="4" id="Start" />
+		</g>
+</svg>
