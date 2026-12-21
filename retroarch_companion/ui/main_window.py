@@ -95,7 +95,7 @@ from .qt_utils import (
     open_local_path,
     stop_worker_safely,
 )
-from .remap_dialog import RemapDialog
+from .remap_panel import RemapPanel
 from .retroarch_config_dialog import RetroArchConfigDialog, _VersionDetectWorker
 from .report_dialog import ReportDialog
 from .saves_dialog import SavesDialog
@@ -467,9 +467,6 @@ class MainWindow(QMainWindow):
         self.act_optimizer = self.tools_menu.addAction(
             fa_icon("compress", "warning"), "", self._open_optimizer_dialog
         )
-        self.act_remaps = self.tools_menu.addAction(
-            fa_icon("gamepad", "accent"), "", self._open_remap_dialog
-        )
         self.act_cheats = self.tools_menu.addAction(
             fa_icon("bolt", "warning"), "", self._open_cheat_dialog
         )
@@ -761,6 +758,11 @@ class MainWindow(QMainWindow):
         self.playlist_panel.playlists_modified.connect(self.reload_playlists)
         self.mode_tabs.addTab(self.playlist_panel, fa_icon("list-ul", "success"), tr("Плейлисты"))
 
+        # Tab 4: Controls Remap workspace
+        self.remap_panel = RemapPanel(self.config, parent=self)
+        self.mode_tabs.addTab(self.remap_panel, fa_icon("gamepad", "accent"), tr("Управление"))
+
+        # Tab 5: RetroArch Status dashboard
         self.status_panel = StatusPanel(self)
         self.status_panel.action_requested.connect(self._open_status_finding)
         self.mode_tabs.addTab(self.status_panel, fa_icon("heart-pulse", "success"), tr("Состояние RetroArch"))
@@ -805,7 +807,6 @@ class MainWindow(QMainWindow):
             else tr("Профили устройств...")
         )
         self.act_optimizer.setVisible(is_pro)
-        self.act_remaps.setVisible(is_pro)
         self.act_history.setVisible(is_pro)
 
         # Hide Playlists tab completely in Simple mode
@@ -831,6 +832,7 @@ class MainWindow(QMainWindow):
         # Tab 1 (Overlays) & Tab 2 (Shaders)
         self.overlay_panel.apply_ui_mode(mode)
         self.shader_panel.apply_ui_mode(mode)
+        self.remap_panel.apply_ui_mode(mode)
 
     def _on_toggle_ui_mode(self) -> None:
         self.config.ui_mode = "pro" if self.btn_ui_mode.isChecked() else "simple"
@@ -876,7 +878,6 @@ class MainWindow(QMainWindow):
             tr("Упаковать сохранения, конфиги и плейлисты в архив .7z")
         )
         self.act_optimizer.setText(tr("Оптимизация места (PNG / CHD)..."))
-        self.act_remaps.setText(tr("Редактор ремапов (config/remaps/)..."))
         self.act_cheats.setText(tr("Менеджер читов (cheats/)..."))
         self.act_history.setText(tr("История операций..."))
         self.btn_profiles.setToolTip(
@@ -944,11 +945,13 @@ class MainWindow(QMainWindow):
             tr("Оверлеи (GameBezels)"),
             tr("Шейдеры"),
             tr("Плейлисты"),
+            tr("Управление"),
             tr("Состояние RetroArch"),
         ]
         for i, txt in enumerate(tab_titles):
             if i < self.mode_tabs.count():
                 self.mode_tabs.setTabText(i, txt)
+        self.remap_panel.retranslate_ui()
         self.status_panel.retranslate_ui()
 
         busy = (self._download_worker is not None and self._download_worker.isRunning()) or (
@@ -1001,6 +1004,10 @@ class MainWindow(QMainWindow):
         elif index == 3:
             self.playlist_panel.ensure_loaded()
         elif index == 4:
+            if not self._ensure_mtp_category_pulled("config", tr("Управление")):
+                return
+            self.remap_panel.ensure_loaded()
+        elif index == 5:
             self.status_panel.ensure_scanned()
 
     def _open_status_finding(self, category: str) -> None:
@@ -1082,7 +1089,6 @@ class MainWindow(QMainWindow):
             self.act_saves,
             self.act_backup,
             self.act_optimizer,
-            self.act_remaps,
             self.act_cheats,
         ):
             act.setEnabled(valid_dir and not busy)
@@ -1112,6 +1118,7 @@ class MainWindow(QMainWindow):
             self.btn_disk_stats,
             self.playlist_combo,
             self.playlist_panel,
+            self.remap_panel,
             self.status_panel,
             self.chk_snaps,
             self.chk_titles,
@@ -1232,6 +1239,8 @@ class MainWindow(QMainWindow):
                 refresh_if_visible=(self.mode_tabs.currentIndex() == 2)
             )
             self.playlist_panel.reset_for_new_dir()
+            self.remap_panel.set_playlists([])
+            self.remap_panel.reset_for_new_dir()
             self.status_panel.set_scan_context(None, [], [])
             self.status_panel.clear_results()
             return
@@ -1255,6 +1264,8 @@ class MainWindow(QMainWindow):
                 refresh_if_visible=(self.mode_tabs.currentIndex() == 2)
             )
             self.playlist_panel.set_playlists([])
+            self.remap_panel.set_playlists([])
+            self.remap_panel.reset_for_new_dir()
             self.status_panel.set_scan_context(None, [], [])
             self.status_panel.clear_results()
             return
@@ -1295,6 +1306,10 @@ class MainWindow(QMainWindow):
             refresh_if_visible=(self.mode_tabs.currentIndex() == 2)
         )
         self.playlist_panel.set_playlists(self.playlists)
+        self.remap_panel.set_playlists(self.playlists)
+        self.remap_panel.reset_for_new_dir(
+            refresh_if_visible=(self.mode_tabs.currentIndex() == 4)
+        )
         self.status_panel.set_scan_context(
             Path(self.config.retroarch_dir), self.playlists, self._enabled_types()
         )
@@ -3088,13 +3103,6 @@ class MainWindow(QMainWindow):
         if dlg.playlists_modified:
             self.reload_playlists()
 
-    def _open_remap_dialog(self) -> None:
-        if not self.config.is_valid_retroarch_dir():
-            return
-        if not self._ensure_mtp_category_pulled("config", tr("Редактор ремапов")):
-            return
-        RemapDialog(Path(self.config.retroarch_dir), self.playlists, parent=self).exec()
-
     def _open_cheat_dialog(self) -> None:
         if not self.config.is_valid_retroarch_dir():
             return
@@ -3191,6 +3199,7 @@ class MainWindow(QMainWindow):
                 self.overlay_panel.retranslate_ui()
                 self.shader_panel.retranslate_ui()
                 self.playlist_panel.retranslate_ui()
+                self.remap_panel.retranslate_ui()
                 self.status_panel.retranslate_ui()
 
             if (
@@ -3242,6 +3251,7 @@ class MainWindow(QMainWindow):
         self.overlay_panel.shutdown_workers()
         self.shader_panel.shutdown_workers()
         self.playlist_panel.shutdown_workers()
+        self.remap_panel.shutdown_workers()
         self.status_panel.shutdown_worker()
         if self._match_worker:
             self._match_worker.cancel()

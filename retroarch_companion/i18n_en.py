@@ -3,6 +3,165 @@
 from __future__ import annotations
 
 EXTRA_RU_TO_EN: dict[str, str] = {
+    "Авто ({name})": "Auto ({name})",
+    "Загружен шаблон «{name}» (не сохранён).": "Loaded template '{name}' (not saved yet).",
+    "Крестовина и аналоговые стики": "D-Pad & Analog Sticks",
+    "Левый стик (P{p})": "Left Stick (P{p})",
+    "Левый стик как D-Pad (принудительно)": "Left Stick as D-Pad (Forced)",
+    "Мой геймпад:": "My gamepad:",
+    "Нажмите на кнопку или выноску для переназначения": "Click any button or label to remap",
+    "Настройка управления": "Control Mapping",
+    "Обновление autoconfig с libretro...": "Updating autoconfig from libretro...",
+    "Обновлено autoconfig: {count} ({drivers})": "Updated autoconfig: {count} ({drivers})",
+    "Обновить autoconfig": "Update autoconfig",
+    "По умолчанию (P{p})": "Default (P{p})",
+    "Порт {p}": "Port {p}",
+    "Порт игрока:": "Mapped port:",
+    "Правый стик (P{p})": "Right Stick (P{p})",
+    "Правый стик как D-Pad": "Right Stick as D-Pad",
+    "Режим стика:": "Stick mode:",
+    "Ремап папки ROM: {folder}.rmp": "Content directory remap: {folder}.rmp",
+    "С ремапом папки": "With folder remap",
+    "Скачать свежие профили геймпадов с libretro только для драйверов текущей платформы": (
+        "Download latest controller profiles from libretro for the active platform's drivers only"
+    ),
+    "Стандарт": "Default",
+    "Стик → D-Pad: Выкл.": "Stick → D-Pad: Off",
+    "Тип контроллера:": "Device type:",
+    "Удаление ремапа папки": "Delete Content Directory Remap",
+    "Удалить ремап папки": "Delete folder remap",
+    "Удалить ремап папки ROM {folder}.rmp?": "Delete content directory remap {folder}.rmp?",
+    "Удалить ремап папки ROM?\n{path}": "Delete content directory remap?\n{path}",
+    "Цель / Игра": "Target / Game",
+    "переопределяет ремап ядра только для игр из папки «{folder}».": "overrides core remap only for games in folder '{folder}'.",
+    "— Стандарт": "— Default",
+    "↳ От папки": "↳ Folder",
+    "↳ От ядра": "↳ Core",
+    "📁 Папка ROM ({folder})": "📁 ROM Folder ({folder})",
+    "● Настроен": "● Configured",
+    "● Свой ремап": "● Game remap",
+    "★ Вся платформа ({core})": "★ Entire platform ({core})",
+    "Sega Genesis: ряд A / B / C": "Sega Genesis: A / B / C row",
+    "Авто (по платформе)": "Auto (from platform)",
+    "Активные изменения:": "Active changes:",
+    "Аркадный сдвиг кнопок 1–6": "Arcade shift buttons 1–6",
+    "Вся платформа / ядро": "Entire platform / core",
+    "Выберите одну или несколько игр в таблице слева.": "Select one or more games in the table on the left.",
+    "Выбранная игра": "Selected game",
+    "Геймпад:": "Controller:",
+    "Другие кнопки RetroPad": "Other RetroPad buttons",
+    "Записать для всех игр": "Write to all games",
+    "Игра наследует ремап ядра ({core}) — сохранение создаст отдельный .rmp для «{game}»": (
+        "Game inherits core remap ({core}) — saving creates a separate .rmp for '{game}'"
+    ),
+    "Игрок:": "Player:",
+    "Изменений нет — используются стандартные кнопки платформы.": (
+        "No changes — using default platform controls."
+    ),
+    "Индивидуальный ремап игры: {name}": "Game-specific remap: {name}",
+    "Интерактивный редактор управления": "Interactive Control Editor",
+    "Нажмите на кнопку для переназначения": "Click any button to remap",
+    "Настройка выбранной кнопки": "Selected Button",
+    "Общий ремап платформы: {core}.rmp": "Platform-wide remap: {core}.rmp",
+    "Отключить (Unmapped)": "Disable (Unmapped)",
+    "По умолчанию ({name})": "Default ({name})",
+    "По умолчанию (сбросить игрока)": "Default (clear player)",
+    "Подставлен пресет «{name}» для P{player} (не сохранён).": (
+        "Loaded preset '{name}' for P{player} (not saved yet)."
+    ),
+    "Поменять ×↔○ (Япония ↔ США/Европа)": "Swap ×↔○ (Japan ↔ US/Europe)",
+    "Пресет:": "Preset:",
+    "Стик → D-Pad:": "Stick → D-Pad:",
+    "действует для ВСЕХ игр «{playlist}» без своего .rmp.": (
+        "applies to ALL games in '{playlist}' without a game override."
+    ),
+    "сохранение создаст/обновит .rmp для каждой выбранной игры.": (
+        "saving will create or update an .rmp file for each selected game."
+    ),
+    "Управление": "Controls",
+    "Авто ({core})": "Auto ({core})",
+    "Авто (по плейлисту)": "Auto (from playlist)",
+    "Аналоговый стик → D-Pad:": "Analog stick → D-Pad:",
+    "Быстрый пресет:": "Quick preset:",
+    "Все кнопки выставлены по умолчанию. Удалить общий ремап ядра {core}.rmp?": (
+        "All buttons are set to default. Delete the core remap {core}.rmp?"
+    ),
+    "Всего игр: {total} | С ремапом игры: {game} | От ядра: {core} | Показано: {shown}": (
+        "Total: {total} | Game remap: {game} | Core remap: {core} | Shown: {shown}"
+    ),
+    "Выберите плейлист или игру слева.": "Select a playlist or game on the left.",
+    "Выбрано игр: {n}": "Selected games: {n}",
+    "Выкл.": "Off",
+    "Готово: игр {count}, ядро {core}": "Ready: {count} games, core {core}",
+    "Дополнительные параметры (сохраняются автоматически): {count}": (
+        "Extra settings (preserved automatically on save): {count}"
+    ),
+    "Записать для всех игр плейлиста": "Write for all playlist games",
+    "Записать раскладку ({summary}) в персональный .rmp для всех {count} игр плейлиста?": (
+        "Write mapping ({summary}) to an individual .rmp file for all {count} games in the playlist?"
+    ),
+    "Игра (.rmp)": "Game (.rmp)",
+    "Игра использует ремап ядра ({core}) — при сохранении будет создан свой .rmp": (
+        "Game uses core remap ({core}) — saving will create a game-specific .rmp"
+    ),
+    "Левый стик": "Left Analog",
+    "Левый стик (принудительно)": "Left Analog (Forced)",
+    "Левый стик как D-Pad": "Left stick as D-Pad",
+    "Новый ремап для игры: {name}": "New remap for game: {name}",
+    "Общий ремап ядра: {core}.rmp": "Core remap: {core}.rmp",
+    "Переназначения": "Mapping",
+    "По умолчанию": "Default",
+    "По умолчанию (сбросить все кнопки)": "Default (clear all buttons)",
+    "Подставить": "Load",
+    "Подставлен пресет «{name}» (не сохранён).": "Loaded preset '{name}' (not saved yet).",
+    "Поменять A↔B": "Swap A↔B",
+    "Поменять A↔B и X↔Y (Nintendo ↔ PS)": "Swap A↔B & X↔Y (Nintendo ↔ PS)",
+    "Поменять L1/R1 ↔ L2/R2": "Swap L1/R1 ↔ L2/R2",
+    "Правый стик": "Right Analog",
+    "Применить к выбранным": "Apply to selected",
+    "Применить ко всем играм плейлиста": "Apply to all playlist games",
+    "Применить ко всему ядру": "Apply to whole core",
+    "Пустая раскладка": "Empty mapping",
+    "Пустой ремап": "Empty remap",
+    "Редактирование .rmp файла": "Edit .rmp file",
+    "Редактирование игры: {name}": "Editing game: {name}",
+    "Редактирование ремапа: {name}": "Edit remap: {name}",
+    "Редактор раскладки кнопок (Player 1)": "Button Mapping Editor (Player 1)",
+    "Ремап сохранён: {name}": "Remap saved: {name}",
+    "С ремапом игры": "With game remap",
+    "С ремапом ядра": "Using core remap",
+    "Сбросить ремап игры": "Remove game remap",
+    "Сбросить ремапы игр": "Remove game remaps",
+    "Сканирование ремапов...": "Scanning remaps...",
+    "Сначала измените хотя бы одну кнопку или выберите пресет.": (
+        "Change at least one button or load a preset first."
+    ),
+    "Создать или перезаписать персональный .rmp для каждой игры текущего плейлиста": (
+        "Create or overwrite an individual .rmp file for every game in the current playlist"
+    ),
+    "Сохранение ремапов ({target})...": "Saving remaps ({target})...",
+    "Сохранение ремапов управления": "Save control remaps",
+    "Сохранено файлов ремапа: {count}": "Remap files saved: {count}",
+    "Сохранить ремап": "Save remap",
+    "Сохранить текущую раскладку как общий ремап ядра (<core>.rmp) для всего плейлиста": (
+        "Save the current mapping as the shared core remap (<core>.rmp) for the whole playlist"
+    ),
+    "Текст .rmp...": "Raw .rmp...",
+    "Удаление ремапа ядра": "Delete core remap",
+    "Удаление ремапов игр": "Delete game remaps",
+    "Удалено файлов ремапа: {count}": "Remap files deleted: {count}",
+    "Удалить общий ремап ядра?\n{path}": "Delete the shared core remap?\n{path}",
+    "Удалить персональные файлы ремапа для выбранных игр ({count})?": (
+        "Delete individual remap files for the selected games ({count})?"
+    ),
+    "Удалить ремап ядра": "Delete core remap",
+    "Ядро (.rmp)": "Core (.rmp)",
+    "всех игр плейлиста: {n}": "all playlist games: {n}",
+    "выбранных игр: {n}": "selected games: {n}",
+    "нажмите «Применить к выбранным», чтобы записать раскладку.": (
+        "click 'Apply to selected' to save this mapping."
+    ),
+    "не сохранено": "unsaved",
     "Заменять существующие оверлеи и конфиги": "Overwrite existing overlays and configs",
     "Перезаписать уже установленные оверлеи и конфиги выбранным репозиторием, чтобы все игры плейлиста были в единой теме.": (
         "Overwrite already installed overlays and configs using the selected repository so every game in the playlist shares one theme."
@@ -2384,4 +2543,37 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     "Нажмите, чтобы включить расширенный режим (Pro) со всеми инструментами": (
         "Click to enable Pro mode with all tools and tabs"
     ),
+    "Игра наследует ремап папки ({folder}) — сохранение создаст отдельный .rmp для «{game}»": (
+        "Game inherits folder remap ({folder}) — saving creates a separate .rmp for '{game}'"
+    ),
+    "Копировать...": "Copy...",
+    "Скопировать раскладку текущего игрока другим игрокам": (
+        "Copy current player's layout to other players"
+    ),
+    "P{src} → Всем (P1–P{max})": "P{src} → All (P1–P{max})",
+    "Раскладка P{src} скопирована в {targets} (не сохранено).": (
+        "P{src} layout copied to {targets} (unsaved)."
+    ),
+    "Файл autoconfig: {path}": "Autoconfig file: {path}",
+    "В текущем ремапе есть несохранённые изменения. Сохранить их перед переходом?": (
+        "Current remap has unsaved changes. Save before switching?"
+    ),
+    "Прицеливание:": "Aiming:",
+    "Записывается в файл опций ядра (.opt) — переключает мышь и тачскрин (Vita / Switch)": (
+        "Saved to core options (.opt) — switches between PC mouse and Vita / Switch touchscreen"
+    ),
+    "ℹ Для SNES (Super Scope / Justifier) и NES (Zapper) световой пистолет обычно подключается в порт P2 — переключитесь на P2.": (
+        "ℹ For SNES (Super Scope / Justifier) and NES (Zapper), light guns usually plug into Port 2 — switch to P2."
+    ),
+    "ℹ Для сенсорного экрана Switch / PS Vita выберите «Touchscreen» в поле «Прицеливание».": (
+        "ℹ For Switch / PS Vita touchscreen aiming, choose 'Touchscreen' in the Aiming selector."
+    ),
+    "ℹ На ПК прицеливание работает системной мышью автоматически; на Switch / PS Vita используйте режим Touchscreen в опциях ядра.": (
+        "ℹ On PC, system mouse aiming works automatically; on Switch / PS Vita, use Touchscreen mode in core options."
+    ),
+    "ℹ На ПК мышь работает автоматически; на Switch / PS Vita используется сенсорный экран.": (
+        "ℹ On PC, mouse works automatically; on Switch / PS Vita, the touchscreen is used."
+    ),
+    "Настройка прицеливания (.opt)": "Configure lightgun aiming (.opt)",
+    "Прицеливание сохранено в {name}": "Aiming option saved to {name}",
 }
