@@ -4,7 +4,7 @@
 
 **Desktop Manager for RetroArch Installations & Game Collections: Thumbnails, Overlays, Shaders, Playlists, Controls, Cheats, BIOS, Themes & Switch MTP**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.0-blue)](https://github.com/rbm13s/RetroarchCompanion/releases)
+[![Version](https://img.shields.io/badge/Version-v1.1.1-blue)](https://github.com/rbm13s/RetroarchCompanion/releases)
 [![Downloads](https://img.shields.io/github/downloads/rbm13s/RetroarchCompanion/total?style=flat&color=brightgreen)](https://github.com/rbm13s/RetroarchCompanion/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![GUI](https://img.shields.io/badge/GUI-PyQt6-41CD52?logo=qt&logoColor=white)](https://riverbankcomputing.com/software/pyqt/)
@@ -112,7 +112,7 @@ When launched for the first time (with no `retroarch_dir` configured), a setup w
 
 ### 2. Main Window & Shared Ergonomics
 
-- The window title displays the app name and version (`RetroArch Companion v1.1.0`), and the top bar shows the **detected RetroArch version** badge next to the folder path.
+- The window title displays the app name and version (`RetroArch Companion v1.1.1`), and the top bar shows the **detected RetroArch version** badge next to the folder path.
 - **Top Toolbar:** Active **Profile** selector, **RetroArch folder** indicator & **Browse...**, **MTP (Pull / Push)** button (for MTP profiles), **Refresh**, **Settings**, **Cleanup & Repair** (Pro), **Check BIOS**, **Tools** menu (including **Backup (7z)**), **Simple / Pro** mode toggle, and the **`?` (About)** button (MIT license, GitHub link, and background release update check).
 - **Tables & Dropdowns:** Every table supports click-to-sort headers and Excel-style resizable columns; every dropdown (`SearchableComboBox`) supports instant substring filtering.
 - **Non-blocking Operations:** Indexing, downloads, scans, conversions, and sync run on background threads with progress bars and cooperative cancellation.

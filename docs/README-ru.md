@@ -4,7 +4,7 @@
 
 **Настольный менеджер для установок и коллекций RetroArch: эскизы, оверлеи, шейдеры, плейлисты, управление, читы, BIOS, темы и MTP**
 
-[![Version](https://img.shields.io/badge/Version-v1.1.0-blue)](https://github.com/rbm13s/RetroarchCompanion/releases)
+[![Version](https://img.shields.io/badge/Version-v1.1.1-blue)](https://github.com/rbm13s/RetroarchCompanion/releases)
 [![Downloads](https://img.shields.io/github/downloads/rbm13s/RetroarchCompanion/total?style=flat&color=brightgreen)](https://github.com/rbm13s/RetroarchCompanion/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![GUI](https://img.shields.io/badge/GUI-PyQt6-41CD52?logo=qt&logoColor=white)](https://riverbankcomputing.com/software/pyqt/)
@@ -113,7 +113,7 @@
 
 ### 2. Главное окно и общие элементы
 
-- В заголовке отображается версия приложения (`RetroArch Companion v1.1.0`), а рядом с путём к папке выводится **обнаруженная версия RetroArch**.
+- В заголовке отображается версия приложения (`RetroArch Companion v1.1.1`), а рядом с путём к папке выводится **обнаруженная версия RetroArch**.
 - **Верхняя панель:** быстрое переключение активного **профиля**, отображение и смена текущей **папки RetroArch**, кнопка **MTP (Pull / Push)** (для MTP-профилей), **Refresh**, **Settings**, **Cleanup & Repair** (Pro), **Check BIOS**, выпадающее меню **Tools** (включая **Backup (7z)**), переключатель режима **Simple / Pro** и кнопка **`?` (О программе)** со ссылкой на GitHub, лицензией MIT и фоновой проверкой обновлений.
 - **Таблицы и списки:** все таблицы поддерживают сортировку по клику на заголовок и перетаскивание ширины колонок; все выпадающие списки (`SearchableComboBox`) поддерживают мгновенный поиск по подстроке.
 - **Асинхронность:** все долгие операции (индексация, скачивание, сканирование, конвертация, синхронизация) выполняются в фоновых потоках с прогресс-баром и поддержкой отмены.
