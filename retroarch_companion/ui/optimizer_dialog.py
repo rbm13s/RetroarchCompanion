@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from ..bin_downloader import BIN_DIR, BinDownloadCancelled, download_chdman_to_bin
 from ..config import DEFAULT_CACHE_DIR
 from ..i18n import tr
 from ..models import PlaylistInfo, format_bytes
@@ -259,6 +260,34 @@ class _ChdConvertWorker(QThread):
         self.finished_conv.emit(done, saved, errors)
 
 
+class _ChdmanDownloadWorker(QThread):
+    progress = pyqtSignal(int, str)
+    finished_dl = pyqtSignal(bool, str)
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._cancelled = threading.Event()
+
+    def cancel(self) -> None:
+        self._cancelled.set()
+
+    def run(self) -> None:
+        try:
+            def _on_prog(cur: int, tot: int, label: str) -> None:
+                pct = int(cur * 100 / tot) if tot > 0 else 0
+                self.progress.emit(max(0, min(100, pct)), label)
+
+            exe = download_chdman_to_bin(
+                progress_cb=_on_prog,
+                is_cancelled=self._cancelled.is_set,
+            )
+            self.finished_dl.emit(True, str(exe))
+        except BinDownloadCancelled as exc:
+            self.finished_dl.emit(False, str(exc))
+        except Exception as exc:
+            self.finished_dl.emit(False, str(exc))
+
+
 class OptimizerDialog(QDialog):
     """Disk space optimizer: PNG thumbnail resize/compression and BIN/CUE -> CHD converter."""
 
@@ -286,6 +315,7 @@ class OptimizerDialog(QDialog):
         self._cue_scan_worker: _CueScanWorker | None = None
         self._png_worker: _PngOptimizeWorker | None = None
         self._chd_worker: _ChdConvertWorker | None = None
+        self._chdman_dl_worker: _ChdmanDownloadWorker | None = None
         self._chd_log_last_replaceable = False
         self._stopping = False
 
@@ -407,6 +437,15 @@ class OptimizerDialog(QDialog):
         btn_browse.setIcon(fa_icon("folder-open", "folder"))
         btn_browse.clicked.connect(self._browse_chdman)
         exe_row.addWidget(btn_browse)
+
+        self.btn_download_chdman = QPushButton(tr("Скачать chdman"))
+        self.btn_download_chdman.setIcon(fa_icon("download", "primary"))
+        self.btn_download_chdman.setToolTip(
+            tr("Скачать официальный релиз MAME (~90 МБ во временную папку) и извлечь chdman.exe в bin/")
+        )
+        self.btn_download_chdman.clicked.connect(self._start_download_chdman)
+        exe_row.addWidget(self.btn_download_chdman)
+        self._refresh_download_chdman_button()
 
         self.btn_scan_cue = QPushButton(tr("Сканировать BIN/CUE"))
         self.btn_scan_cue.setIcon(fa_icon("magnifying-glass", "primary"))
@@ -848,6 +887,53 @@ class OptimizerDialog(QDialog):
         worker.start()
         self._update_cancel_button()
 
+    def _refresh_download_chdman_button(self) -> None:
+        in_bin = (BIN_DIR / "chdman.exe").is_file() or (BIN_DIR / "chdman").is_file()
+        self.btn_download_chdman.setVisible(not in_bin)
+
+    def _start_download_chdman(self) -> None:
+        if (
+            (self._chdman_dl_worker is not None and self._chdman_dl_worker.isRunning())
+            or (self._chd_worker is not None and self._chd_worker.isRunning())
+        ):
+            return
+        self.btn_download_chdman.setEnabled(False)
+        self.btn_convert_chd.setEnabled(False)
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.status_lbl.setText(tr("Загрузка chdman.exe в bin/..."))
+        worker = _ChdmanDownloadWorker(parent=self)
+        worker.started.connect(self._update_cancel_button)
+        worker.progress.connect(self._on_dl_chdman_progress)
+        worker.finished_dl.connect(self._on_dl_chdman_finished)
+        worker.finished.connect(self._on_dl_chdman_worker_done)
+        self._chdman_dl_worker = worker
+        worker.start()
+        self._update_cancel_button()
+
+    def _on_dl_chdman_progress(self, pct: int, text: str) -> None:
+        self.progress.setValue(pct)
+        self.status_lbl.setText(text)
+
+    def _on_dl_chdman_finished(self, ok: bool, result: str) -> None:
+        self.btn_download_chdman.setEnabled(True)
+        self.btn_convert_chd.setEnabled(bool(self._chd_entries))
+        if ok:
+            self.chdman_edit.setText(result)
+            self._persist_chdman_path(result)
+            self._refresh_download_chdman_button()
+            self.progress.setValue(100)
+            self.status_lbl.setText(tr("chdman загружен: {path}", path=result))
+        else:
+            self.status_lbl.setText(result)
+            QMessageBox.warning(self, tr("Ошибка загрузки chdman"), result)
+
+    def _on_dl_chdman_worker_done(self) -> None:
+        if self._chdman_dl_worker is not None and not self._chdman_dl_worker.isRunning():
+            self._chdman_dl_worker.deleteLater()
+            self._chdman_dl_worker = None
+        self._update_cancel_button()
+
     def _clear_chd_log(self) -> None:
         self.chd_log.clear()
         self._chd_log_last_replaceable = False
@@ -918,6 +1004,7 @@ class OptimizerDialog(QDialog):
                 self._cue_scan_worker,
                 self._png_worker,
                 self._chd_worker,
+                self._chdman_dl_worker,
             )
         )
         self.btn_cancel.setEnabled(running)
@@ -930,6 +1017,7 @@ class OptimizerDialog(QDialog):
             self._cue_scan_worker,
             self._png_worker,
             self._chd_worker,
+            self._chdman_dl_worker,
         ):
             if w is not None:
                 w.cancel()
@@ -943,15 +1031,23 @@ class OptimizerDialog(QDialog):
             self._chd_worker,
             self._png_scan_worker,
             self._cue_scan_worker,
+            self._chdman_dl_worker,
         ):
             if w is not None:
                 w.cancel()
-        for w in (self._png_worker, self._chd_worker, self._png_scan_worker, self._cue_scan_worker):
+        for w in (
+            self._png_worker,
+            self._chd_worker,
+            self._png_scan_worker,
+            self._cue_scan_worker,
+            self._chdman_dl_worker,
+        ):
             stop_worker_safely(w, timeout_ms=3000)
         self._png_worker = None
         self._chd_worker = None
         self._png_scan_worker = None
         self._cue_scan_worker = None
+        self._chdman_dl_worker = None
 
     def done(self, result: int) -> None:
         self._stop_workers()

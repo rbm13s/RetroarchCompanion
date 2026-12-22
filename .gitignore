@@ -6,6 +6,7 @@ cache/
 logs/
 backups/
 quarantine/
+bin/
 
 # Python virtual environment & caches
 .venv/

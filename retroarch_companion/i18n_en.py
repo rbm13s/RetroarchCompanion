@@ -42,6 +42,8 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     "● Свой ремап": "● Game remap",
     "★ Вся платформа ({core})": "★ Entire platform ({core})",
     "Sega Genesis: ряд A / B / C": "Sega Genesis: A / B / C row",
+    "6-кнопочный (M30 / XInput): A-B-C (B/A/R1), X-Y-Z (Y/X/L1)": "6-button (M30 / XInput): A-B-C (B/A/R1), X-Y-Z (Y/X/L1)",
+    "6-кнопочный (M30 / триггер): A-B-C (B/A/R2), X-Y-Z (Y/X/R1)": "6-button (M30 / triggers): A-B-C (B/A/R2), X-Y-Z (Y/X/R1)",
     "Авто (по платформе)": "Auto (from platform)",
     "Активные изменения:": "Active changes:",
     "Аркадный сдвиг кнопок 1–6": "Arcade shift buttons 1–6",
@@ -2725,4 +2727,31 @@ EXTRA_RU_TO_EN: dict[str, str] = {
     "Открыть релиз на GitHub ↗": "Open release on GitHub ↗",
     "У вас установлена актуальная версия ({ver}).": "You are using the latest version ({ver}).",
     "Не удалось проверить обновления: {error}": "Failed to check for updates: {error}",
+    # bin/ auto-downloader (7-Zip & chdman)
+    "Автозагрузка бинарников в bin/ поддерживается только на Windows. На Linux/macOS установите p7zip и mame-tools через пакетный менеджер.": (
+        "Auto-downloading binaries to bin/ is supported on Windows only. On Linux/macOS, install p7zip and mame-tools via your package manager."
+    ),
+    "Не найден подходящий файл релиза ({pattern}).": "No matching release asset found ({pattern}).",
+    "Загрузка отменена.": "Download cancelled.",
+    "Скачанный файл {name} не является исполняемым PE-файлом.": "Downloaded file {name} is not a valid PE executable.",
+    "Ошибка распаковки {name}: {detail}": "Failed to extract {name}: {detail}",
+    "Файл {name} не найден внутри архива.": "File {name} was not found inside the archive.",
+    "Загрузка 7-Zip ({tag})...": "Downloading 7-Zip ({tag})...",
+    "Загрузка 7za ({name})...": "Downloading 7za ({name})...",
+    "Загрузка MAME ({tag}) для chdman.exe...": "Downloading MAME ({tag}) for chdman.exe...",
+    "Извлечение chdman.exe...": "Extracting chdman.exe...",
+    "Скачать 7-Zip": "Download 7-Zip",
+    "Скачать официальный автономный 7za.exe (ip7z/7zip) в папку bin/": (
+        "Download official standalone 7za.exe (ip7z/7zip) into bin/"
+    ),
+    "Загрузка 7-Zip в bin/...": "Downloading 7-Zip to bin/...",
+    "7-Zip загружен: {path}": "7-Zip downloaded: {path}",
+    "Ошибка загрузки 7-Zip": "7-Zip Download Error",
+    "Скачать chdman": "Download chdman",
+    "Скачать официальный релиз MAME (~90 МБ во временную папку) и извлечь chdman.exe в bin/": (
+        "Download official MAME release (~90 MB to a temporary folder) and extract chdman.exe into bin/"
+    ),
+    "Загрузка chdman.exe в bin/...": "Downloading chdman.exe to bin/...",
+    "chdman загружен: {path}": "chdman downloaded: {path}",
+    "Ошибка загрузки chdman": "chdman Download Error",
 }

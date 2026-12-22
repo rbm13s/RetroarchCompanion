@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from .config import PROJECT_ROOT
 from .i18n import tr
 
 _PROGRESS_PCT_RE = re.compile(r"(\d{1,3})%")
@@ -109,8 +110,13 @@ class BackupCategory:
 
 
 def find_7z_executable() -> Path | None:
-    """Locate 7z/7zz CLI executable on PATH or standard Windows install paths."""
-    for name in ("7z", "7zz", "7za"):
+    """Locate 7z/7za/7zr/7zz CLI executable in bin/, on PATH, or standard Windows install paths."""
+    bin_dir = PROJECT_ROOT / "bin"
+    for name in ("7za.exe", "7z.exe", "7zr.exe", "7za", "7z", "7zr", "7zz"):
+        candidate = bin_dir / name
+        if candidate.is_file():
+            return candidate
+    for name in ("7z", "7zz", "7za", "7zr"):
         found = shutil.which(name)
         if found:
             return Path(found)

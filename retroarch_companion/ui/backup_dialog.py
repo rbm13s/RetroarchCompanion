@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from ..backup_manager import (
     inspect_7z_backup,
     restore_7z_backup,
 )
+from ..bin_downloader import BinDownloadCancelled, download_7z_to_bin
 from ..config import PROJECT_ROOT
 from ..i18n import tr
 from ..models import format_bytes
@@ -125,6 +127,7 @@ class BackupDialog(QDialog):
         self._categories: list[BackupCategory] = []
         self._scan_worker: _BackupScanWorker | None = None
         self._create_worker: _BackupCreateWorker | None = None
+        self._dl_7z_worker: _SevenZipDownloadWorker | None = None
         self._stopping = False
 
         self.setWindowTitle(tr("Создать бэкап RetroArch (.7z)"))
@@ -137,13 +140,17 @@ class BackupDialog(QDialog):
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
 
-        exe_text = escape_html(str(self._seven_zip_exe)) if self._seven_zip_exe else escape_html(tr("не найден"))
-        hdr = QLabel(
-            f"<b>{escape_html(tr('Источник:'))}</b> <code>{escape_html(str(self.retroarch_dir))}</code> &nbsp;|&nbsp; "
-            f"<b>7-Zip:</b> <code>{exe_text}</code>"
-        )
-        hdr.setWordWrap(True)
-        root.addWidget(hdr)
+        hdr_row = QHBoxLayout()
+        self.hdr_lbl = QLabel()
+        self.hdr_lbl.setWordWrap(True)
+        hdr_row.addWidget(self.hdr_lbl, 1)
+        self.btn_download_7z = QPushButton(tr("Скачать 7-Zip"))
+        self.btn_download_7z.setIcon(fa_icon("download", "primary"))
+        self.btn_download_7z.setToolTip(tr("Скачать официальный автономный 7za.exe (ip7z/7zip) в папку bin/"))
+        self.btn_download_7z.clicked.connect(self._start_download_7z)
+        hdr_row.addWidget(self.btn_download_7z)
+        root.addLayout(hdr_row)
+        self._refresh_7z_header()
 
         presets_row = QHBoxLayout()
         self.btn_select_important = QPushButton(tr("Выбрать важные (сохранения + конфиги)"))
@@ -432,6 +439,54 @@ class BackupDialog(QDialog):
         self._create_worker = None
         stop_worker_safely(self._scan_worker, timeout_ms=2000)
         self._scan_worker = None
+        if self._dl_7z_worker is not None:
+            self._dl_7z_worker.cancel()
+        stop_worker_safely(self._dl_7z_worker, timeout_ms=2000)
+        self._dl_7z_worker = None
+
+    def _refresh_7z_header(self) -> None:
+        exe_text = escape_html(str(self._seven_zip_exe)) if self._seven_zip_exe else escape_html(tr("не найден"))
+        self.hdr_lbl.setText(
+            f"<b>{escape_html(tr('Источник:'))}</b> <code>{escape_html(str(self.retroarch_dir))}</code> &nbsp;|&nbsp; "
+            f"<b>7-Zip:</b> <code>{exe_text}</code>"
+        )
+        in_bin = self._seven_zip_exe is not None and self._seven_zip_exe.parent == (PROJECT_ROOT / "bin")
+        self.btn_download_7z.setVisible(not in_bin)
+
+    def _start_download_7z(self) -> None:
+        if self._dl_7z_worker is not None and self._dl_7z_worker.isRunning():
+            return
+        self.btn_download_7z.setEnabled(False)
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+        self.status_lbl.setText(tr("Загрузка 7-Zip в bin/..."))
+        worker = _SevenZipDownloadWorker(parent=self)
+        worker.progress.connect(self._on_dl_7z_progress)
+        worker.finished_dl.connect(self._on_dl_7z_finished)
+        worker.finished.connect(self._on_dl_7z_worker_done)
+        self._dl_7z_worker = worker
+        worker.start()
+
+    def _on_dl_7z_progress(self, pct: int, text: str) -> None:
+        self.progress_bar.setValue(pct)
+        self.status_lbl.setText(text)
+
+    def _on_dl_7z_finished(self, ok: bool, result: str) -> None:
+        self.btn_download_7z.setEnabled(True)
+        if ok:
+            self._seven_zip_exe = Path(result)
+            self._refresh_7z_header()
+            self._update_selected_summary()
+            self.progress_bar.setValue(100)
+            self.status_lbl.setText(tr("7-Zip загружен: {path}", path=result))
+        else:
+            self.status_lbl.setText(result)
+            QMessageBox.warning(self, tr("Ошибка загрузки 7-Zip"), result)
+
+    def _on_dl_7z_worker_done(self) -> None:
+        if self._dl_7z_worker is not None and not self._dl_7z_worker.isRunning():
+            self._dl_7z_worker.deleteLater()
+            self._dl_7z_worker = None
 
     def _confirm_close_if_running(self) -> bool:
         if (
@@ -458,6 +513,34 @@ class BackupDialog(QDialog):
             return
         self._stop_workers()
         super().closeEvent(event)
+
+
+class _SevenZipDownloadWorker(QThread):
+    progress = pyqtSignal(int, str)
+    finished_dl = pyqtSignal(bool, str)
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._cancelled = threading.Event()
+
+    def cancel(self) -> None:
+        self._cancelled.set()
+
+    def run(self) -> None:
+        try:
+            def _on_prog(cur: int, tot: int, label: str) -> None:
+                pct = int(cur * 100 / tot) if tot > 0 else 0
+                self.progress.emit(max(0, min(100, pct)), label)
+
+            exe = download_7z_to_bin(
+                progress_cb=_on_prog,
+                is_cancelled=self._cancelled.is_set,
+            )
+            self.finished_dl.emit(True, str(exe))
+        except BinDownloadCancelled as exc:
+            self.finished_dl.emit(False, str(exc))
+        except Exception as exc:
+            self.finished_dl.emit(False, str(exc))
 
 
 class _BackupRestoreWorker(QThread):

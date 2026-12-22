@@ -447,6 +447,8 @@ def find_chdman_executable(custom_path: str = "") -> Path | None:
         candidates.append(Path(which_hit))
     candidates.extend(
         [
+            PROJECT_ROOT / "bin" / "chdman.exe",
+            PROJECT_ROOT / "bin" / "chdman",
             PROJECT_ROOT / "tools" / "chdman.exe",
             PROJECT_ROOT / "tools" / "chdman",
             Path(r"C:\MAME\chdman.exe"),
