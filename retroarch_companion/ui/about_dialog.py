@@ -50,6 +50,28 @@ def is_newer_version(latest_tag: str, current_version: str = __version__) -> boo
     return tuple(lat) > tuple(cur)
 
 
+def _fetch_latest_release_via_redirect(timeout: int = 10) -> tuple[str, str, str] | None:
+    """Fallback using GitHub's public /releases/latest redirect (consumes zero API quota)."""
+    latest_url = f"{RELEASES_PAGE_URL}/latest"
+    resp = requests.head(
+        latest_url,
+        headers={"User-Agent": USER_AGENT},
+        allow_redirects=True,
+        timeout=timeout,
+    )
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    final_url = str(resp.url or "").strip()
+    marker = "/releases/tag/"
+    if marker not in final_url:
+        return None
+    tag = final_url.split(marker, 1)[1].split("?", 1)[0].split("#", 1)[0].strip("/")
+    if not tag:
+        return None
+    return tag, final_url, tag
+
+
 def fetch_latest_github_release(
     github_token: str = "",
     timeout: int = 10,
@@ -66,6 +88,8 @@ def fetch_latest_github_release(
     resp = requests.get(RELEASES_API_URL, headers=headers, timeout=timeout)
     if resp.status_code == 404:
         return None
+    if resp.status_code in (403, 429):
+        return _fetch_latest_release_via_redirect(timeout=timeout)
     resp.raise_for_status()
     data = resp.json()
     if not isinstance(data, dict):
