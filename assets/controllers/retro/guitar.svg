@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320">
+  <defs>
+    <linearGradient id="ghBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a3242"/>
+      <stop offset="100%" stop-color="#191f2b"/>
+    </linearGradient>
+    <linearGradient id="ghPickguard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#364156"/>
+      <stop offset="100%" stop-color="#242c3c"/>
+    </linearGradient>
+    <linearGradient id="ghNeck" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#252c3a"/>
+      <stop offset="100%" stop-color="#161b24"/>
+    </linearGradient>
+    <linearGradient id="ghChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Headstock (left) -->
+  <path d="M26,134 L76,120 L86,128 L86,192 L76,200 L26,186 C18,184 16,176 16,160 C16,144 18,136 26,134 Z"
+        fill="#1e2430" stroke="#475569" stroke-width="2.2"/>
+  <!-- Tuning pegs (decorative) -->
+  <circle cx="34" cy="126" r="4" fill="#64748b"/>
+  <circle cx="50" cy="122" r="4" fill="#64748b"/>
+  <circle cx="66" cy="119" r="4" fill="#64748b"/>
+  <circle cx="34" cy="194" r="4" fill="#64748b"/>
+  <circle cx="50" cy="198" r="4" fill="#64748b"/>
+  <circle cx="66" cy="201" r="4" fill="#64748b"/>
+
+  <!-- Neck / Fretboard -->
+  <rect x="84" y="138" width="188" height="44" rx="4" fill="url(#ghNeck)" stroke="#475569" stroke-width="2"/>
+  <!-- Fret wires -->
+  <line x1="126" y1="140" x2="126" y2="180" stroke="#334155" stroke-width="1.5"/>
+  <line x1="160" y1="140" x2="160" y2="180" stroke="#334155" stroke-width="1.5"/>
+  <line x1="194" y1="140" x2="194" y2="180" stroke="#334155" stroke-width="1.5"/>
+  <line x1="228" y1="140" x2="228" y2="180" stroke="#334155" stroke-width="1.5"/>
+  <line x1="262" y1="140" x2="262" y2="180" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- 5 Fret Buttons (Green, Red, Yellow, Blue, Orange) -->
+  <!-- Green (btn_b) -->
+  <rect x="96" y="146" width="24" height="28" rx="6" fill="#22c55e" stroke="#86efac" stroke-width="1.6"/>
+  <!-- Red (btn_a) -->
+  <rect x="131" y="146" width="24" height="28" rx="6" fill="#ef4444" stroke="#fca5a5" stroke-width="1.6"/>
+  <!-- Yellow (btn_x) -->
+  <rect x="165" y="146" width="24" height="28" rx="6" fill="#eab308" stroke="#fde047" stroke-width="1.6"/>
+  <!-- Blue (btn_y) -->
+  <rect x="199" y="146" width="24" height="28" rx="6" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.6"/>
+  <!-- Orange (btn_l) -->
+  <rect x="233" y="146" width="24" height="28" rx="6" fill="#f97316" stroke="#fdba74" stroke-width="1.6"/>
+
+  <!-- Guitar Body (Les Paul / classic rock silhouette) -->
+  <path d="M268,128
+           C286,92 318,74 348,88
+           C366,96 376,104 398,94
+           C436,76 488,78 514,116
+           C534,145 534,185 514,214
+           C488,252 436,254 398,236
+           C376,226 364,232 346,240
+           C314,254 282,236 268,192 Z"
+        fill="url(#ghBody)" stroke="#64748b" stroke-width="2.5"/>
+
+  <!-- Pickguard -->
+  <path d="M284,126
+           C304,104 338,104 366,118
+           L410,118
+           C426,118 436,130 436,160
+           C436,190 426,204 410,204
+           L348,204
+           C318,204 294,190 284,166 Z"
+        fill="url(#ghPickguard)" stroke="#475569" stroke-width="1.5"/>
+
+  <!-- Neck-body joint -->
+  <rect x="262" y="138" width="16" height="44" rx="2" fill="#1e2533" stroke="#475569" stroke-width="1.5"/>
+
+  <!-- Strum Bar (center of body: up/down) -->
+  <rect x="334" y="134" width="66" height="36" rx="8" fill="#141821" stroke="#475569" stroke-width="1.6"/>
+  <rect x="342" y="146" width="50" height="12" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2"/>
+  <path d="M367,138 L363,143 L371,143 Z" fill="#64748b"/>
+  <path d="M367,166 L363,161 L371,161 Z" fill="#64748b"/>
+
+  <!-- D-Pad (small cross on lower-left body) -->
+  <circle cx="322" cy="196" r="16" fill="#141821" stroke="#475569" stroke-width="1.4"/>
+  <path d="M318,184 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+
+  <!-- Select / Star Power & Start buttons (bottom of body) -->
+  <rect x="366" y="194" width="22" height="11" rx="5.5" fill="#1e2533" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="398" y="194" width="22" height="11" rx="5.5" fill="#1e2533" stroke="#64748b" stroke-width="1.4"/>
+
+  <!-- Bridge + Whammy Bar (right side of body) -->
+  <rect x="444" y="136" width="16" height="48" rx="4" fill="#141821" stroke="#64748b" stroke-width="1.6"/>
+  <circle cx="452" cy="150" r="5" fill="url(#ghChrome)"/>
+  <!-- Whammy arm -->
+  <path d="M452,150 L492,188 C498,194 494,204 486,200 L476,192"
+        fill="none" stroke="url(#ghChrome)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="486" cy="196" r="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Tilt / Star Power sensor badge (top-right body) -->
+  <circle cx="452" cy="112" r="11" fill="#141821" stroke="#475569" stroke-width="1.4"/>
+  <path d="M446,112 L458,112 M452,106 L452,118" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

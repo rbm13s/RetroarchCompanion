@@ -812,6 +812,71 @@ PHYSICAL_GAMEPADS: dict[str, PhysicalGamepad] = {
         has_sticks=False,
         has_r_stick=False,
     ),
+    "guitar": PhysicalGamepad(
+        "guitar",
+        "Guitar Hero / Rock Band Controller",
+        "guitar",
+        labels={
+            "btn_b": "Green Fret",
+            "btn_a": "Red Fret",
+            "btn_x": "Yellow Fret",
+            "btn_y": "Blue Fret",
+            "btn_l": "Orange Fret (L1)",
+            "btn_r": "Tilt / Star Power (R1)",
+            "btn_select": "Select / Star Power",
+            "btn_start": "Start",
+            "btn_up": "Strum ↑",
+            "btn_down": "Strum ↓",
+            "btn_left": "D-Pad ←",
+            "btn_right": "D-Pad →",
+            "group_rstick": "Whammy",
+        },
+        accents={
+            "btn_b": "#22c55e",
+            "btn_a": "#ef4444",
+            "btn_x": "#eab308",
+            "btn_y": "#3b82f6",
+            "btn_l": "#f97316",
+        },
+        has_l_r=True,
+        has_l2_r2=False,
+        has_l3_r3=False,
+        has_sticks=False,
+        has_r_stick=False,
+        face_buttons=("btn_b", "btn_a", "btn_x", "btn_y"),
+    ),
+    "drums": PhysicalGamepad(
+        "drums",
+        "Drum Kit Controller",
+        "drums",
+        labels={
+            "btn_a": "Red Pad",
+            "btn_x": "Yellow Cymbal",
+            "btn_y": "Blue Pad",
+            "btn_b": "Green Pad",
+            "btn_r": "Orange Cymbal (R1)",
+            "btn_l": "Kick Pedal (L1)",
+            "btn_select": "Select",
+            "btn_start": "Start",
+            "btn_up": "D-Pad ↑",
+            "btn_down": "D-Pad ↓",
+            "btn_left": "D-Pad ←",
+            "btn_right": "D-Pad →",
+        },
+        accents={
+            "btn_a": "#ef4444",
+            "btn_x": "#eab308",
+            "btn_y": "#3b82f6",
+            "btn_b": "#22c55e",
+            "btn_r": "#f97316",
+        },
+        has_l_r=True,
+        has_l2_r2=False,
+        has_l3_r3=False,
+        has_sticks=False,
+        has_r_stick=False,
+        face_buttons=("btn_a", "btn_x", "btn_y", "btn_b"),
+    ),
     "generic": PhysicalGamepad(
         "generic",
         "Generic / RetroPad",
@@ -1695,11 +1760,15 @@ def parse_autoconfig_gamepad(
     if "densha" in hay:
         svg_style = "densha"
         base = PHYSICAL_GAMEPADS["densha"]
+    elif any(k in hay for k in ("drum", "drums", "drum kit")):
+        svg_style = "drums"
+        base = PHYSICAL_GAMEPADS["drums"]
+    elif any(k in hay for k in ("guitar", "rock band", "harmonix", "redoctane", "guitarfreaks")):
+        svg_style = "guitar"
+        base = PHYSICAL_GAMEPADS["guitar"]
     elif any(
         k in hay
         for k in (
-            "guitar",
-            "drum",
             "wheel",
             "racing",
             "hotas",

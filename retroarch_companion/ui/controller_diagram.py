@@ -211,6 +211,8 @@ _RETRO_SVG_BY_STYLE: dict[str, Path] = {
     "neogeo": PROJECT_ROOT / "assets" / "controllers" / "retro" / "neogeo.svg",
     "atari2600": PROJECT_ROOT / "assets" / "controllers" / "retro" / "atari2600.svg",
     "densha": PROJECT_ROOT / "assets" / "controllers" / "retro" / "densha.svg",
+    "guitar": PROJECT_ROOT / "assets" / "controllers" / "retro" / "guitar.svg",
+    "drums": PROJECT_ROOT / "assets" / "controllers" / "retro" / "drums.svg",
 }
 
 _PROMPT_DIR: Path = PROJECT_ROOT / "assets" / "prompts"
@@ -223,7 +225,7 @@ def _prompt_svg_rel(style: str, slot_id: str) -> str:
     is_xbox = style in ("xbox", "xbox_one", "xbox_360", "arcade_stick", "dreamcast")
     is_deck = style == "steam_deck"
     # Retro consoles with custom face labels show clear text labels
-    if style in ("n64", "gamecube", "genesis", "genesis_3btn", "saturn", "8bitdo_m30", "pce", "neogeo", "atari2600", "densha", "generic"):
+    if style in ("n64", "gamecube", "genesis", "genesis_3btn", "saturn", "8bitdo_m30", "pce", "neogeo", "atari2600", "densha", "guitar", "drums", "generic"):
         _dir_icons = {
             "group_dpad": "shared/dpad.svg",
             "btn_up": "shared/dpad_up.svg",
@@ -778,6 +780,34 @@ _PNG_NORMALIZED_ANCHORS: dict[str, dict[str, tuple[float, float, float]]] = {
         "btn_a": (0.670, 0.581, 14),
         "group_rstick": (0.817, 0.472, 26),
     },
+    "guitar": {
+        "btn_b": (0.193, 0.500, 14),
+        "btn_a": (0.255, 0.500, 14),
+        "btn_x": (0.316, 0.500, 14),
+        "btn_y": (0.377, 0.500, 14),
+        "btn_l": (0.438, 0.500, 14),
+        "btn_r": (0.807, 0.350, 14),
+        "btn_select": (0.673, 0.625, 12),
+        "btn_start": (0.730, 0.625, 12),
+        "btn_up": (0.655, 0.441, 10),
+        "btn_down": (0.655, 0.509, 10),
+        "group_dpad": (0.575, 0.612, 18),
+        "group_lstick": (0.300, 0.500, 14),
+        "group_rstick": (0.868, 0.612, 14),
+    },
+    "drums": {
+        "btn_x": (0.346, 0.256, 20),
+        "btn_r": (0.654, 0.256, 20),
+        "btn_a": (0.225, 0.531, 28),
+        "btn_y": (0.500, 0.431, 24),
+        "btn_b": (0.775, 0.531, 28),
+        "btn_l": (0.500, 0.862, 18),
+        "btn_select": (0.441, 0.653, 12),
+        "btn_start": (0.484, 0.653, 12),
+        "group_dpad": (0.550, 0.656, 18),
+        "group_lstick": (0.300, 0.500, 14),
+        "group_rstick": (0.700, 0.500, 14),
+    },
 }
 
 _PNG_CENTER_BOX = QRectF(252.0, 44.0, 456.0, 290.0)
@@ -1041,6 +1071,10 @@ def _build_non_crossing_callouts(
     rstick_above_face = style == "wiiu_pro"
     dpad_ladder_below = physical.has_sticks and not lstick_below_dpad
     anchors, radii = _expand_directional_anchors(base_anchors)
+    if style == "guitar":
+        anchors["btn_up"] = base_anchors["btn_up"]
+        anchors["btn_down"] = base_anchors["btn_down"]
+        anchors["stk_r_x+"] = base_anchors["group_rstick"]
     specs: list[_CalloutSpec] = []
 
     dpad_slots = (
@@ -1068,6 +1102,10 @@ def _build_non_crossing_callouts(
         left_slots = ["btn_l", *dpad_slots, *lstick_slots]
     elif style == "densha":
         left_slots = ["btn_l", "stk_l_y-", "stk_l_y+", *dpad_slots]
+    elif style == "guitar":
+        left_slots = ["btn_b", "btn_a", "btn_x", "btn_y", "btn_l"]
+    elif style == "drums":
+        left_slots = ["btn_x", "btn_y", "btn_a", "btn_l"]
     else:
         left_slots: list[str] = []
         top_left_btns: list[str] = []
@@ -1106,6 +1144,14 @@ def _build_non_crossing_callouts(
             # Rise to btn_b.y before reaching btn_select's X so A never crosses D-Pad Right or Select
             rmode = "waypoints"
             wpts = ((anchors["group_dpad"][0] + radii["d_off"] + 18.0, rect.center().y()), (anchors["group_dpad"][0] + radii["d_off"] + 18.0, ay))
+        elif style == "guitar":
+            # Route above/below the headstock cleanly into each fret button
+            rmode = "waypoints"
+            if idx <= 1:
+                lane_y = 142.0 + idx * 10.0
+            else:
+                lane_y = 232.0 + (idx - 2) * 12.0
+            wpts = ((rect.right() + 14.0, lane_y), (ax, lane_y))
         specs.append(
             _CalloutSpec(
                 slot,
@@ -1133,6 +1179,8 @@ def _build_non_crossing_callouts(
         "pce",
         "atari2600",
         "densha",
+        "guitar",
+        "drums",
         "wiiu_pro",
     )
     if style == "atari2600":
@@ -1153,6 +1201,10 @@ def _build_non_crossing_callouts(
         right_slots = list(physical.face_buttons)
     elif style == "densha":
         right_slots = ["btn_r", "stk_r_y-", "stk_r_y+", "btn_x", "btn_y", "btn_a", "btn_b"]
+    elif style == "guitar":
+        right_slots = ["btn_r", "btn_up", "btn_down", "stk_r_x+", "btn_left", "btn_right"]
+    elif style == "drums":
+        right_slots = ["btn_r", "btn_b", "btn_up", "btn_left", "btn_down", "btn_right"]
     else:
         right_slots = []
         if physical.has_l2_r2:
@@ -1214,6 +1266,8 @@ def _build_non_crossing_callouts(
                 (anchors["btn_r"][0] + 18.0, over_y),
                 (ax, over_y),
             )
+        if style == "guitar" and slot in ("btn_up", "btn_down", "stk_r_x+"):
+            rmode, wpts = ("hv", ()) if slot == "stk_r_x+" else ("diag", ())
         specs.append(
             _CalloutSpec(
                 slot,
@@ -1229,7 +1283,7 @@ def _build_non_crossing_callouts(
         )
 
     # Center Select & Start: place at top above controller (or bottom when physical buttons are near the bottom edge)
-    use_bottom_center = style in ("pce", "atari2600", "densha", "vita", "dreamcast", "arcade_stick")
+    use_bottom_center = style in ("pce", "atari2600", "densha", "guitar", "drums", "vita", "dreamcast", "arcade_stick")
     center_y = (_CANVAS_H - 42.0) if use_bottom_center else 10.0
     side_prefix = "bottom" if use_bottom_center else "top"
     if physical.has_select and style not in ("genesis", "n64"):

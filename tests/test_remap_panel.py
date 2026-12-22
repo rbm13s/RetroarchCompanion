@@ -527,6 +527,8 @@ def test_update_autoconfig_filters_platform_drivers_and_deduplicates(tmp_path: P
         ("Bliss-Box 4-Play WII_CLASSIC Port 1.cfg", "4-Play P1 WII_CLASSIC", "8bitdo_pro2"),
         ("Bliss-Box 4-Play ATARI Port 1.cfg", "4-Play P1 ATARI", "atari2600"),
         ("Densha_de_Go_DC.cfg", "Densha de Go! (DC Two Handle mode)", "densha"),
+        ("Guitar_Hero_PS3.cfg", "RedOctane Guitar Hero", "guitar"),
+        ("Guitar_Hero_Drum_Controller.cfg", "Guitar Hero Drum Controller", "drums"),
     ]:
         (ra / "autoconfig" / fname).write_text(
             f'input_device_display_name = "{disp}"\n'
@@ -548,6 +550,8 @@ def test_update_autoconfig_filters_platform_drivers_and_deduplicates(tmp_path: P
     assert gps2["4-Play P1 WII_CLASSIC (autoconfig)"].svg_style == "8bitdo_pro2"
     assert gps2["4-Play P1 ATARI (autoconfig)"].svg_style == "atari2600"
     assert gps2["Densha de Go! (DC Two Handle mode) (autoconfig)"].svg_style == "densha"
+    assert gps2["RedOctane Guitar Hero (autoconfig)"].svg_style == "guitar"
+    assert gps2["Guitar Hero Drum Controller (autoconfig)"].svg_style == "drums"
 
 
 def test_copy_player_remap_preserves_ports_and_copies_buttons() -> None:
