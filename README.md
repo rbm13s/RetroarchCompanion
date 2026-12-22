@@ -46,8 +46,7 @@
   - [13. Settings & Credentials](#13-settings--credentials)
 - [Getting Started](#getting-started)
   - [Requirements](#requirements)
-  - [Installation (Windows / Linux / macOS)](#installation-windows--linux--macos)
-  - [Launching](#launching)
+  - [Installation & Launching](#installation--launching)
 - [Platform Support & Testing Status](#platform-support--testing-status)
 - [Data Safety](#data-safety)
 - [Troubleshooting](#troubleshooting)
@@ -295,15 +294,24 @@ Unified health dashboard checking directory structure, playlist integrity, insta
   - `chdman` (from MAME) — for CUE/BIN → CHD conversion;
   - **OpenGL 2.1+** — for real GPU `.glslp` shader previews.
 
-### Installation (Windows / Linux / macOS)
+### Installation & Launching
+
+#### Option 1: Release Archive (Recommended — Windows)
+
+1. Install **Python 3.10 or newer** from [python.org/downloads](https://www.python.org/downloads/) (make sure to check **"Add Python to PATH"** during installation).
+2. Download the latest `RetroArchCompanion-v*.zip` from [GitHub Releases](https://github.com/rbm13s/RetroarchCompanion/releases) and extract it to any folder.
+3. Double-click **`run.bat`**.
+   - On the first launch, `run.bat` automatically creates `.venv`, installs the required packages from `requirements.txt`, and starts the app.
+   - On subsequent launches, it starts immediately via `.venv\Scripts\pythonw.exe` without a console window.
+
+#### Option 2: From Source (Git / Linux / macOS)
 
 **Windows (PowerShell):**
 
 ```powershell
 git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\run.bat
 ```
 
 **Linux / macOS:** *(Untested — cross-platform paths are implemented, not yet verified on real Linux/macOS machines)*
@@ -313,20 +321,10 @@ git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python main.py
 ```
 
 > On Linux, PyQt6 may require system Qt/XCB libraries (for example `libxcb-cursor0` on Debian/Ubuntu).
-
-### Launching
-
-- **Windows:** Double-click `run.bat` (uses `.venv\Scripts\pythonw.exe` without a console window) or run:
-  ```powershell
-  .\.venv\Scripts\python.exe main.py
-  ```
-- **Linux / macOS:**
-  ```bash
-  ./.venv/bin/python main.py
-  ```
 
 ---
 

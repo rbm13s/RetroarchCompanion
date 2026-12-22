@@ -46,8 +46,8 @@
   - [13. Настройки и учётные данные](#13-настройки-и-учётные-данные)
 - [Установка и запуск](#установка-и-запуск)
   - [Требования](#требования)
-  - [Установка (Windows / Linux / macOS)](#установка-windows--linux--macos)
-  - [Запуск](#запуск)
+  - [Вариант 1: Готовый релиз (рекомендуется для Windows)](#вариант-1-готовый-релиз-рекомендуется-для-windows)
+  - [Вариант 2: Из исходников (Git / Linux / macOS)](#вариант-2-из-исходников-git--linux--macos)
 - [Поддержка платформ и статус тестирования](#поддержка-платформ-и-статус-тестирования)
 - [Безопасность данных](#безопасность-данных)
 - [Решение проблем](#решение-проблем)
@@ -295,15 +295,24 @@
   - `chdman` (из состава MAME) — для конвертации CUE/BIN → CHD;
   - **OpenGL 2.1+** — для реального GPU-предпросмотра `.glslp`-шейдеров.
 
-### Установка (Windows / Linux / macOS)
+### Установка и запуск
+
+#### Вариант 1: Готовый релиз (рекомендуется для Windows)
+
+1. Установите **Python 3.10 или новее** с [python.org/downloads](https://www.python.org/downloads/) (при установке обязательно отметьте **«Add Python to PATH»**).
+2. Скачайте последний архив `RetroArchCompanion-v*.zip` со страницы [GitHub Releases](https://github.com/rbm13s/RetroarchCompanion/releases) и распакуйте в любую папку.
+3. Запустите **`run.bat`** двойным кликом.
+   - При первом запуске `run.bat` сам создаст `.venv`, установит зависимости из `requirements.txt` и запустит приложение.
+   - При следующих запусках программа сразу стартует через `.venv\Scripts\pythonw.exe` без окна консоли.
+
+#### Вариант 2: Из исходников (Git / Linux / macOS)
 
 **Windows (PowerShell):**
 
 ```powershell
 git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\run.bat
 ```
 
 **Linux / macOS:** *(Untested — кроссплатформенный код реализован, но на реальных Linux/macOS пока не запускался)*
@@ -313,20 +322,10 @@ git clone https://github.com/rbm13s/RetroarchCompanion
 cd RetroarchCompanion
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python main.py
 ```
 
 > На Linux для работы PyQt6 могут потребоваться системные библиотеки XCB/Qt (например, `libxcb-cursor0` в Debian/Ubuntu).
-
-### Запуск
-
-- **Windows:** двойной клик по `run.bat` (запускает через `.venv\Scripts\pythonw.exe` без окна консоли) или из терминала:
-  ```powershell
-  .\.venv\Scripts\python.exe main.py
-  ```
-- **Linux / macOS:**
-  ```bash
-  ./.venv/bin/python main.py
-  ```
 
 ---
 
