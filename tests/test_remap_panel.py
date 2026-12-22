@@ -526,7 +526,7 @@ def test_update_autoconfig_filters_platform_drivers_and_deduplicates(tmp_path: P
         ("Bliss-Box 4-Play PSX_DS2 Port 1.cfg", "4-Play P1 PSX_DS2", "dualshock2"),
         ("Bliss-Box 4-Play WII_CLASSIC Port 1.cfg", "4-Play P1 WII_CLASSIC", "8bitdo_pro2"),
         ("Bliss-Box 4-Play ATARI Port 1.cfg", "4-Play P1 ATARI", "atari2600"),
-        ("Densha_de_Go_DC.cfg", "Densha de Go! (DC Two Handle mode)", "generic"),
+        ("Densha_de_Go_DC.cfg", "Densha de Go! (DC Two Handle mode)", "densha"),
     ]:
         (ra / "autoconfig" / fname).write_text(
             f'input_device_display_name = "{disp}"\n'
@@ -547,7 +547,7 @@ def test_update_autoconfig_filters_platform_drivers_and_deduplicates(tmp_path: P
     assert gps2["4-Play P1 PSX_DS2 (autoconfig)"].svg_style == "dualshock2"
     assert gps2["4-Play P1 WII_CLASSIC (autoconfig)"].svg_style == "8bitdo_pro2"
     assert gps2["4-Play P1 ATARI (autoconfig)"].svg_style == "atari2600"
-    assert gps2["Densha de Go! (DC Two Handle mode) (autoconfig)"].svg_style == "generic"
+    assert gps2["Densha de Go! (DC Two Handle mode) (autoconfig)"].svg_style == "densha"
 
 
 def test_copy_player_remap_preserves_ports_and_copies_buttons() -> None:

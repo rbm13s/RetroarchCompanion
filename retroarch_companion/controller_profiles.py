@@ -778,6 +778,40 @@ PHYSICAL_GAMEPADS: dict[str, PhysicalGamepad] = {
         has_select=False,
         face_buttons=("btn_b",),
     ),
+    "densha": PhysicalGamepad(
+        "densha",
+        "Densha de Go! Controller",
+        "densha",
+        labels={
+            "btn_b": "B",
+            "btn_a": "A",
+            "btn_y": "D",
+            "btn_x": "C",
+            "btn_l": "Horn / L",
+            "btn_r": "Bell / R",
+            "btn_l2": "L2",
+            "btn_r2": "R2",
+            "btn_select": "Select",
+            "btn_start": "Start",
+            "btn_up": "D-Pad ↑",
+            "btn_down": "D-Pad ↓",
+            "btn_left": "D-Pad ←",
+            "btn_right": "D-Pad →",
+            "group_lstick": "Power Lever",
+            "group_rstick": "Brake Lever",
+        },
+        accents={
+            "btn_b": "#60a5fa",
+            "btn_a": "#4ade80",
+            "btn_y": "#94a3b8",
+            "btn_x": "#94a3b8",
+        },
+        has_l_r=True,
+        has_l2_r2=False,
+        has_l3_r3=False,
+        has_sticks=False,
+        has_r_stick=False,
+    ),
     "generic": PhysicalGamepad(
         "generic",
         "Generic / RetroPad",
@@ -1658,10 +1692,12 @@ def parse_autoconfig_gamepad(
     has_l3_r3 = any(k in kv for k in ("input_l3_btn", "input_r3_btn"))
 
     hay = re.sub(r"[_-]+", " ", f"{display} {cfg_path.stem}".casefold())
-    if any(
+    if "densha" in hay:
+        svg_style = "densha"
+        base = PHYSICAL_GAMEPADS["densha"]
+    elif any(
         k in hay
         for k in (
-            "densha",
             "guitar",
             "drum",
             "wheel",

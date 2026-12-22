@@ -210,6 +210,7 @@ _RETRO_SVG_BY_STYLE: dict[str, Path] = {
     "pce": PROJECT_ROOT / "assets" / "controllers" / "retro" / "pce.svg",
     "neogeo": PROJECT_ROOT / "assets" / "controllers" / "retro" / "neogeo.svg",
     "atari2600": PROJECT_ROOT / "assets" / "controllers" / "retro" / "atari2600.svg",
+    "densha": PROJECT_ROOT / "assets" / "controllers" / "retro" / "densha.svg",
 }
 
 _PROMPT_DIR: Path = PROJECT_ROOT / "assets" / "prompts"
@@ -222,7 +223,7 @@ def _prompt_svg_rel(style: str, slot_id: str) -> str:
     is_xbox = style in ("xbox", "xbox_one", "xbox_360", "arcade_stick", "dreamcast")
     is_deck = style == "steam_deck"
     # Retro consoles with custom face labels show clear text labels
-    if style in ("n64", "gamecube", "genesis", "genesis_3btn", "saturn", "8bitdo_m30", "pce", "neogeo", "atari2600", "generic"):
+    if style in ("n64", "gamecube", "genesis", "genesis_3btn", "saturn", "8bitdo_m30", "pce", "neogeo", "atari2600", "densha", "generic"):
         _dir_icons = {
             "group_dpad": "shared/dpad.svg",
             "btn_up": "shared/dpad_up.svg",
@@ -762,6 +763,21 @@ _PNG_NORMALIZED_ANCHORS: dict[str, dict[str, tuple[float, float, float]]] = {
         "btn_y": (0.27, 0.26, 16),
         "group_rstick": (0.50, 0.54, 22),
     },
+    "densha": {
+        "btn_l2": (0.33, 0.10, 14),
+        "btn_l": (0.33, 0.10, 14),
+        "btn_select": (0.443, 0.747, 14),
+        "group_dpad": (0.357, 0.519, 30),
+        "group_lstick": (0.183, 0.397, 26),
+        "btn_r2": (0.67, 0.10, 14),
+        "btn_r": (0.67, 0.10, 14),
+        "btn_start": (0.557, 0.747, 14),
+        "btn_y": (0.583, 0.456, 14),
+        "btn_x": (0.670, 0.456, 14),
+        "btn_b": (0.583, 0.581, 14),
+        "btn_a": (0.670, 0.581, 14),
+        "group_rstick": (0.817, 0.472, 26),
+    },
 }
 
 _PNG_CENTER_BOX = QRectF(252.0, 44.0, 456.0, 290.0)
@@ -1050,6 +1066,8 @@ def _build_non_crossing_callouts(
         left_slots = ["btn_b", *dpad_slots]
     elif style == "n64":
         left_slots = ["btn_l", *dpad_slots, *lstick_slots]
+    elif style == "densha":
+        left_slots = ["btn_l", "stk_l_y-", "stk_l_y+", *dpad_slots]
     else:
         left_slots: list[str] = []
         top_left_btns: list[str] = []
@@ -1114,6 +1132,7 @@ def _build_non_crossing_callouts(
         "nes",
         "pce",
         "atari2600",
+        "densha",
         "wiiu_pro",
     )
     if style == "atari2600":
@@ -1132,6 +1151,8 @@ def _build_non_crossing_callouts(
         right_slots = ["btn_x", "btn_a", "btn_b", "btn_y"]
     elif style in ("genesis_3btn", "nes", "pce"):
         right_slots = list(physical.face_buttons)
+    elif style == "densha":
+        right_slots = ["btn_r", "stk_r_y-", "stk_r_y+", "btn_x", "btn_y", "btn_a", "btn_b"]
     else:
         right_slots = []
         if physical.has_l2_r2:
@@ -1208,7 +1229,7 @@ def _build_non_crossing_callouts(
         )
 
     # Center Select & Start: place at top above controller (or bottom when physical buttons are near the bottom edge)
-    use_bottom_center = style in ("pce", "atari2600", "vita", "dreamcast", "arcade_stick")
+    use_bottom_center = style in ("pce", "atari2600", "densha", "vita", "dreamcast", "arcade_stick")
     center_y = (_CANVAS_H - 42.0) if use_bottom_center else 10.0
     side_prefix = "bottom" if use_bottom_center else "top"
     if physical.has_select and style not in ("genesis", "n64"):
@@ -1327,15 +1348,17 @@ class ControllerDiagramWidget(QWidget):
         return bool(self._overrides.get(slot_id, "").strip())
 
     def _slot_physical_label(self, slot_id: str) -> str:
+        l_name = self._physical.labels.get("group_lstick", "L-Stick")
+        r_name = self._physical.labels.get("group_rstick", "R-Stick")
         _axis_labels = {
-            "stk_l_y-": "L-Stick ↑",
-            "stk_l_y+": "L-Stick ↓",
-            "stk_l_x-": "L-Stick ←",
-            "stk_l_x+": "L-Stick →",
-            "stk_r_y-": "R-Stick ↑",
-            "stk_r_y+": "R-Stick ↓",
-            "stk_r_x-": "R-Stick ←",
-            "stk_r_x+": "R-Stick →",
+            "stk_l_y-": f"{l_name} ↑",
+            "stk_l_y+": f"{l_name} ↓",
+            "stk_l_x-": f"{l_name} ←",
+            "stk_l_x+": f"{l_name} →",
+            "stk_r_y-": f"{r_name} ↑",
+            "stk_r_y+": f"{r_name} ↓",
+            "stk_r_x-": f"{r_name} ←",
+            "stk_r_x+": f"{r_name} →",
         }
         if slot_id in _axis_labels:
             return _axis_labels[slot_id]
