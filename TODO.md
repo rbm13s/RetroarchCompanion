@@ -33,3 +33,23 @@
 - [x] **Controls Remap Tab Redesign**:
   - Replaced the legacy modal dialog with a dedicated interactive **Controls** tab featuring 28 physical gamepad diagrams, autoconfig import/updates, 3-level remap hierarchy (`Game > ROM Folder > Core`), `P1–P4` player copying, core-aware device types (Light Gun / Mouse / NeGcon / 3-Button), `.opt` touchscreen/mouse aiming toggle, and unsaved-change protection.
 
+## Distribution & Packaging
+
+- [ ] **Standalone `.exe` / `AppImage` Releases**: Package Windows `.exe` and Linux `AppImage` builds (via PyInstaller or Nuitka) so users can run the app without installing Python manually.
+- [ ] **Steam Deck & Linux Handhelds**: Test and adapt paths/tools for Steam Deck, ArkOS, JELOS, and ROCKNIX.
+
+## Overlays & Graphics
+
+- [ ] **Visual `custom_viewport` Overlay Editor**: Adjust the game screen area interactively over a selected bezel and write `custom_viewport_*` coordinates directly to `.cfg`.
+
+## ROMs, Archives & Formats
+
+- [ ] **Arcade ROM Set Rebuilder & CRC32 Verifier (FBNeo / MAME)**: Verify archive integrity by CRC32 and rebuild parent/clone sets between Merged and Non-Merged directly in the app.
+- [ ] **Additional Compression Formats (`.rvz`, `.cso` / `.zso`)**: Add batch conversion to `.rvz` (GameCube / Wii) and `.cso` / `.zso` (PSP / PS2) with automatic `.lpl` playlist updates alongside `.chd`.
+
+## Sync, Wireless & Ecosystem
+
+- [ ] **Wireless FTP / SFTP Transfer**: Add an FTP/SFTP client (alongside USB MTP) for Wi-Fi sync of playlists, thumbnails, and overlays on PS Vita, Switch, Xbox Dev Mode, and Android.
+- [ ] **Save Format Converter & Cloud Sync**: Add core save format conversion (e.g., `.srm <-> .mcr`) and optional LAN/cloud save synchronization.
+- [ ] **RetroAchievements Integration**: Display achievement progress in playlist game cards and verify ROM hashes against the RetroAchievements database.
+
