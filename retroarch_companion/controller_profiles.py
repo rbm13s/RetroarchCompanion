@@ -1491,10 +1491,22 @@ def get_presets_for_profile(profile_id: str) -> list[tuple[str, dict[str, str]]]
         presets.append(
             ("swap_ab", {"btn_b": "8", "btn_a": "0"})
         )
-    elif profile_id == "genesis":
+    elif profile_id in ("genesis", "saturn"):
         presets.append(
-            ("genesis_abc_row", {"btn_y": "0", "btn_b": "8", "btn_a": "1"})
+            ("sixbtn_m30_l1r1", {"btn_b": "1", "btn_a": "0", "btn_r": "8", "btn_y": "10", "btn_x": "9", "btn_l": "11"})
         )
+        presets.append(
+            ("sixbtn_m30_r1r2", {"btn_b": "1", "btn_a": "0", "btn_r2": "8", "btn_y": "10", "btn_x": "9", "btn_r": "11"})
+        )
+        if profile_id == "genesis":
+            presets.append(
+                ("genesis_abc_row", {"btn_y": "0", "btn_b": "8", "btn_a": "1"})
+            )
+        else:
+            presets.append(
+                ("swap_lr_triggers", {"btn_l": "12", "btn_r": "13", "btn_l2": "10", "btn_r2": "11"})
+            )
+        presets.append(("left_analog_dpad", {"analog_dpad_mode": "1"}))
     else:
         presets.append(
             ("swap_ab_xy", {"btn_b": "8", "btn_a": "0", "btn_y": "9", "btn_x": "1"})

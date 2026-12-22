@@ -105,6 +105,8 @@ def _preset_label(preset_id: str) -> str:
         "left_analog_dpad": tr("Левый стик как D-Pad"),
         "arcade_shift_123_456": tr("Аркадный сдвиг кнопок 1–6"),
         "genesis_abc_row": tr("Sega Genesis: ряд A / B / C"),
+        "sixbtn_m30_l1r1": tr("6-кнопочный (M30 / XInput): A-B-C (B/A/R1), X-Y-Z (Y/X/L1)"),
+        "sixbtn_m30_r1r2": tr("6-кнопочный (M30 / триггер): A-B-C (B/A/R2), X-Y-Z (Y/X/R1)"),
     }
     return labels.get(preset_id, preset_id)
 
